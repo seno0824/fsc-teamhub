@@ -1303,12 +1303,12 @@ function mhead(title){return '<div class="mhead"><h2 id="mTitle">'+title+'</h2><
 function bomRowHtml(p){
   var opts=PARTST.map(function(x){return '<option'+(x===p.status?' selected':'')+'>'+x+'</option>';}).join('');
   return '<tr class="bomrow" data-pid="'+esc(p.id)+'">'
-  +'<td><input data-f="name" type="text" value="'+esc(p.name)+'" placeholder="零件名"></td>'
-  +'<td><input data-f="spec" type="text" value="'+esc(p.spec)+'" placeholder="规格"></td>'
-  +'<td><input data-f="qty" type="number" step="0.5" value="'+esc(p.qty)+'" style="min-width:52px"></td>'
-  +'<td><input data-f="price" type="number" step="1" value="'+esc(p.price)+'" style="min-width:64px"></td>'
-  +'<td><select data-f="status">'+opts+'</select></td>'
-  +'<td><input data-f="supplier" type="text" value="'+esc(p.supplier)+'" placeholder="供应商"></td>'
+  +'<td><input data-f="name" type="text" aria-label="零件名" value="'+esc(p.name)+'" placeholder="零件名"></td>'
+  +'<td><input data-f="spec" type="text" aria-label="规格" value="'+esc(p.spec)+'" placeholder="规格"></td>'
+  +'<td><input data-f="qty" type="number" step="0.5" aria-label="数量" value="'+esc(p.qty)+'" style="min-width:52px"></td>'
+  +'<td><input data-f="price" type="number" step="1" aria-label="单价元" value="'+esc(p.price)+'" style="min-width:64px"></td>'
+  +'<td><select data-f="status" aria-label="采购状态">'+opts+'</select></td>'
+  +'<td><input data-f="supplier" type="text" aria-label="供应商" value="'+esc(p.supplier)+'" placeholder="供应商"></td>'
   +'<td><button class="btn btn-ghost btn-danger" data-bomdel="'+esc(p.id)+'" aria-label="删除该零件" style="min-height:24px;padding:2px 7px">×</button></td></tr>';
 }
 function sysModal(sid){
@@ -1319,9 +1319,9 @@ function sysModal(sid){
   var html=mhead(esc(s.name))
   +'<label for="f-status">阶段</label><select id="f-status">'+Object.keys(STATUS).map(function(k){return '<option value="'+k+'"'+(k===s.status?' selected':'')+'>'+STATUS[k].label+'</option>';}).join('')+'</select>'
   +'<label for="f-owner">负责人</label><select id="f-owner">'+memberOpts(s.owner)+'</select>'
-  +'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px"><div><label for="f-massT">目标质量 kg</label><input id="f-massT" type="number" step="0.1" value="'+(s.massT||'')+'"></div>'
-  +'<div><label for="f-massA">实测质量 kg</label><input id="f-massA" type="number" step="0.1" value="'+(s.massA||'')+'" placeholder="上秤后填"></div>'
-  +'<div><label for="f-budget">预算 元</label><input id="f-budget" type="number" value="'+(s.budget||'')+'"></div></div>'
+  +'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px"><div><label for="f-massT">目标质量 kg</label><input id="f-massT" type="number" step="0.1" aria-label="目标质量 kg" value="'+(s.massT||'')+'"></div>'
+  +'<div><label for="f-massA">实测质量 kg</label><input id="f-massA" type="number" step="0.1" aria-label="实测质量 kg" value="'+(s.massA||'')+'" placeholder="上秤后填"></div>'
+  +'<div><label for="f-budget">预算 元</label><input id="f-budget" type="number" aria-label="预算 元" value="'+(s.budget||'')+'"></div></div>'
   +'<label for="f-next">下一步交付</label><input id="f-next" type="text" value="'+esc(s.next)+'">'
   +'<label for="f-ifc">接口说明（与哪些系统怎么连接）</label><textarea id="f-ifc" style="min-height:44px">'+esc(s.ifc)+'</textarea>'
   +'<label for="f-note">备注</label><textarea id="f-note">'+esc(s.note)+'</textarea>'
@@ -1449,7 +1449,7 @@ function testModal(id){
   var t=id?db.tests.find(function(x){return x.id===id;}):null;
   var html=mhead(t?'编辑测试记录':'记一次测试')
   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="f-date">日期</label><input id="f-date" type="date" value="'+(t?t.date:todayISO())+'" data-autofocus></div>'
-  +'<div><label for="f-km">里程 km</label><input id="f-km" type="number" step="0.1" value="'+(t?t.km:'')+'"></div></div>'
+  +'<div><label for="f-km">里程 km</label><input id="f-km" type="number" step="0.1" aria-label="测试里程 km" value="'+(t?t.km:'')+'"></div></div>'
   +'<label for="f-driver">车手</label><select id="f-driver">'+memberOpts(t?t.driver:'')+'</select>'
   +'<label for="f-note">记录（发现了什么、改了什么）</label><textarea id="f-note">'+esc(t?t.note:'')+'</textarea>'
   +'<div class="mfoot">'+(t?'<button class="btn btn-danger" data-act="del-test" data-id="'+t.id+'">删除</button>':'')+'<span style="flex:1"></span><button class="btn" data-act="close">取消</button><button class="btn btn-primary" data-act="save-test" data-id="'+(t?t.id:'')+'">保存</button></div>';
