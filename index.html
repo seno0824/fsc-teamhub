@@ -1,0 +1,1606 @@
+<!doctype html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>跃迁车队工作台 · 一号车</title>
+<style>
+:root{
+  --bg:#08090a; --panel:#0f1011; --surface:#191a1b; --surface2:#23252a;
+  --fg:#f7f8f8; --fg2:#d0d6e0; --muted:#8a8f98; --faint:#767b85;
+  --border:rgba(255,255,255,.08); --border-subtle:rgba(255,255,255,.05);
+  --accent:#5e6ad2; --accent-bright:#7170ff; --accent-hover:#828fff;
+  --danger:#f0565b; --warn:#e8b93e; --ok:#3fbf7f;
+  --st-concept:#8a8f98; --st-design:#7ea2f2; --st-supply:#e8b93e;
+  --st-built:#5ac8b0; --st-tuned:#f0955a; --st-verified:#3fbf7f;
+  --badge-ink:#0c0d0e;
+  --radius-s:4px; --radius:8px; --radius-l:12px;
+  --font:'Inter','Segoe UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif;
+  --mono:'Cascadia Mono',Consolas,'Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg2);font:400 14px/1.5 var(--font);letter-spacing:.01em}
+h1,h2,h3{color:var(--fg);font-weight:600}
+h1{font-size:18px;letter-spacing:-.01em}
+h2{font-size:15px;letter-spacing:-.005em;margin-bottom:10px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent-bright);outline-offset:2px}
+.muted{color:var(--muted)} .faint{color:var(--faint)} .num{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono);font-size:13px}
+.i{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.app{display:grid;grid-template-columns:236px 1fr;height:100vh}
+/* ---------- 侧栏 ---------- */
+.side{background:var(--panel);border-right:1px solid var(--border-subtle);display:flex;flex-direction:column;padding:16px 12px;gap:4px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px}
+.brand .mark{width:30px;height:30px;border-radius:var(--radius-s);background:var(--accent);display:grid;place-items:center}
+.brand .mark svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.brand b{color:var(--fg);font-size:14px;font-weight:600;display:block;line-height:1.25}
+.brand span{font-size:11px;color:var(--faint);letter-spacing:.04em}
+.navbtn{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:6px;color:var(--muted);font-weight:500;font-size:13.5px;letter-spacing:.01em}
+.navbtn:hover{color:var(--fg);background:rgba(255,255,255,.03)}
+.navbtn.active{color:var(--fg);background:rgba(255,255,255,.05)}
+.navbtn .cnt{margin-left:auto;font-size:11px;color:var(--faint)}
+.navbtn.active .cnt{color:var(--accent-bright)}
+.side-gap{flex:1}
+.sidebtn{display:flex;align-items:center;gap:8px;width:100%;padding:7px 10px;border-radius:6px;color:var(--muted);font-size:12.5px;border:1px solid transparent}
+.sidebtn:hover{color:var(--fg2);background:rgba(255,255,255,.03);border-color:var(--border-subtle)}
+.sidehint{font-size:11px;color:var(--faint);line-height:1.6;padding:10px 10px 2px}
+
+/* ---------- 主区 ---------- */
+.mainwrap{display:flex;flex-direction:column;min-width:0}
+.topbar{display:flex;align-items:baseline;gap:14px;padding:18px 24px 12px;border-bottom:1px solid var(--border-subtle)}
+.topbar .sub{font-size:12px;color:var(--faint)}
+.topbar .savestate{margin-left:auto;font-size:11.5px;color:var(--faint)}
+main{flex:1;overflow:auto;padding:20px 24px 60px}
+section{margin-bottom:26px}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.stat .lbl{font-size:11.5px;color:var(--muted);letter-spacing:.02em}
+.stat .val{color:var(--fg);font-size:24px;font-weight:600;letter-spacing:-.01em;margin:2px 0;font-variant-numeric:tabular-nums}
+.stat .ctx{font-size:12px;color:var(--faint)}
+
+/* 阶段流水线 */
+.stagestrip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:14px}
+.ss{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:9999px;border:1px solid var(--border);font-size:12px;color:var(--fg2)}
+.ss i{width:9px;height:9px;border-radius:3px}
+.ss b{font-variant-numeric:tabular-nums;color:var(--fg)}
+.sarrow{color:var(--faint);font-size:12px}
+
+/* 卡片与列表 */
+.card{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:var(--radius-l);padding:16px}
+.map-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.map-head .tip{font-size:12px;color:var(--faint)}
+#carSvg{width:100%;height:auto;display:block}
+.zone{cursor:pointer}
+.zone .zf{transition:fill-opacity .15s}
+.zone:hover .zf{fill-opacity:.34}
+.zone:focus-visible{outline:2px solid var(--accent-bright);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle)}
+.lg{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+.lg .dot{width:10px;height:10px;border-radius:3px}
+
+.sysgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.syscard{display:block;text-align:left;background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:var(--radius);padding:12px 13px;min-height:104px}
+.syscard:hover{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
+.sys-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.sys-top b{color:var(--fg);font-size:13px;font-weight:600}
+.pill{display:inline-block;padding:1px 8px;border-radius:9999px;font-size:11px;font-weight:500;letter-spacing:.01em;color:var(--fg2)}
+.sys-meta{font-size:12px;color:var(--muted);margin-bottom:3px}
+.issuecount{display:inline-block;font-size:11px;color:var(--danger)}
+.sys-note{font-size:12px;color:var(--faint);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+table.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:11.5px;color:var(--faint);text-align:left;font-weight:500;padding:6px 8px;letter-spacing:.02em}
+.tbl td{padding:7px 8px;border-top:1px solid var(--border-subtle);font-size:13px;color:var(--fg2)}
+.tbl input,.tbl select{width:100%;min-width:56px;padding:4px 7px;font-size:12.5px}
+
+/* 看板 */
+.kwrap{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:start}
+.kcol{background:rgba(255,255,255,.02);border:1px solid var(--border-subtle);border-radius:var(--radius-l);padding:10px}
+.kcol h3{font-size:12px;color:var(--muted);font-weight:500;letter-spacing:.02em;padding:2px 6px 8px}
+.trow{display:flex;gap:6px;margin-bottom:6px}
+.tcard{flex:1;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:9px 11px}
+.tcard:hover{border-color:rgba(255,255,255,.16)}
+.tcard .t{display:block;color:var(--fg);font-size:13px;font-weight:500;margin-bottom:4px}
+.tcard .m{font-size:11.5px;color:var(--faint);display:flex;flex-wrap:wrap;gap:4px 10px}
+.tcard .m .overdue{color:var(--danger)}
+.adv{width:28px;align-self:stretch;border:1px solid var(--border-subtle);border-radius:6px;color:var(--faint);display:grid;place-items:center}
+.adv:hover{color:var(--fg);border-color:rgba(255,255,255,.16)}
+.priodot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+
+/* 行列表 */
+.rowlist{display:flex;flex-direction:column;gap:8px}
+.lrow{display:flex;align-items:center;gap:12px;text-align:left;background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:6px;padding:10px 13px}
+.lrow:hover{background:rgba(255,255,255,.04)}
+.lrow .grow{flex:1;min-width:0}
+.lrow .t{color:var(--fg);font-size:13.5px;font-weight:500}
+.lrow .d{font-size:12px;color:var(--muted);margin-top:2px}
+.lrow.closed .t{color:var(--faint);text-decoration:line-through}
+.lrow.past .t,.lrow.past .mono{color:var(--faint)}
+.tag{display:inline-block;padding:0 7px;border:1px solid var(--border);border-radius:4px;font-size:11px;color:var(--muted);white-space:nowrap}
+.dayschip{font-size:11.5px;padding:1px 8px;border-radius:9999px;white-space:nowrap}
+.d-soon{color:var(--danger);background:color-mix(in srgb,var(--danger) 14%,transparent)}
+.d-near{color:var(--warn);background:color-mix(in srgb,var(--warn) 13%,transparent)}
+.d-far{color:var(--muted);background:rgba(255,255,255,.05)}
+.d-past{color:var(--faint);background:rgba(255,255,255,.03)}
+
+/* 工具行 */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.toolbar h1{margin-right:2px}
+.toolbar .sp{flex:1}
+select,input[type=date],input[type=number],input[type=text],textarea{
+  background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:6px;
+  color:var(--fg);font:inherit;padding:6px 9px;min-height:30px}
+select:hover,input:hover,textarea:hover{border-color:rgba(255,255,255,.16)}
+textarea{width:100%;resize:vertical;min-height:60px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px;letter-spacing:.01em}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:6px;padding:6px 12px;min-height:30px;font-size:13px;color:var(--fg2);background:rgba(255,255,255,.03)}
+.btn:hover{background:rgba(255,255,255,.06);color:var(--fg)}
+.btn-primary{background:var(--accent);border-color:transparent;color:#fff;font-weight:500}
+.btn-primary:hover{background:var(--accent-hover);color:#fff}
+.btn-ghost{border-color:transparent;color:var(--muted)}
+.btn-danger{color:var(--danger)}
+.btn-danger:hover{background:color-mix(in srgb,var(--danger) 12%,transparent);border-color:color-mix(in srgb,var(--danger) 30%,transparent);color:var(--danger)}
+.btn-danger[data-armed="1"]{background:var(--danger);color:#fff;border-color:transparent}
+.btn.on{background:var(--accent);border-color:transparent;color:#fff}
+
+/* 3D 车模 */
+.v3wrap{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:var(--radius-l);overflow:hidden}
+#v3canvas{display:block;width:100%;height:520px;cursor:grab;touch-action:none}
+#v3canvas.drag{cursor:grabbing}
+.v3bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--border-subtle)}
+.v3bar .lbl{font-size:12px;color:var(--muted)}
+.v3bar input[type=range]{width:130px}
+.visgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.visrow{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:12.5px;color:var(--fg2)}
+.visrow .dot{width:10px;height:10px;border-radius:3px;flex:none}
+.visrow .nm{flex:1;text-align:left;color:var(--fg2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.visrow.off{opacity:.45}
+.v3hint{font-size:11.5px;color:var(--faint)}
+
+/* 虚拟模拟 */
+.simlayout{display:grid;grid-template-columns:290px 1fr;gap:16px;align-items:start}
+.simpanel{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:var(--radius-l);padding:14px 16px}
+.simpanel h3{font-size:13px;margin-bottom:8px}
+.param{margin-bottom:10px}
+.param .prow{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted)}
+.param .pval{color:var(--fg);font-variant-numeric:tabular-nums;font-weight:600}
+.param input[type=range]{width:100%;margin-top:3px}
+.evtabs{display:flex;gap:8px;flex-wrap:wrap}
+.evtabs .btn.on{background:var(--accent);color:#fff}
+#simCanvas{display:block;width:100%;height:380px;background:rgba(255,255,255,.015);border:1px solid var(--border-subtle);border-radius:var(--radius)}
+.simread{display:flex;flex-wrap:wrap;gap:14px;padding:10px 14px;border-top:1px solid var(--border-subtle);font-size:13px}
+.simread b{color:var(--fg);font-variant-numeric:tabular-nums}
+.restbl{width:100%}
+.restbl td{padding:6px 8px;border-top:1px solid var(--border-subtle);font-size:13px}
+.restbl td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--fg)}
+.restbl tr.head td{border-top:0;color:var(--faint);font-size:11.5px}
+.delta-up{color:var(--ok)} .delta-dn{color:var(--danger)}
+
+/* 弹窗 */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.68);display:grid;place-items:center;z-index:50;padding:20px}
+#modal[hidden]{display:none}
+.modal-card{width:600px;max-width:100%;max-height:88vh;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-l);padding:18px 20px}
+.modal-card .mhead{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.modal-card .mhead h2{margin:0}
+.xbtn{width:26px;height:26px;border-radius:50%;color:var(--muted);display:grid;place-items:center;margin-left:auto}
+.xbtn:hover{color:var(--fg);background:rgba(255,255,255,.06)}
+.mfoot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.errmsg{display:none;color:var(--danger);font-size:12px;margin-top:5px}
+.errmsg.on{display:block}
+input[aria-invalid="true"]{border-color:var(--danger)}
+.sublink{margin-top:12px;padding-top:10px;border-top:1px solid var(--border-subtle)}
+.sublink h3{font-size:12px;color:var(--faint);font-weight:500;margin-bottom:6px;letter-spacing:.02em}
+.sublink .it{font-size:12.5px;color:var(--muted);padding:2px 0}
+.bomsum{font-size:12.5px;color:var(--fg2);margin-top:6px}
+.bomsum b{color:var(--fg);font-variant-numeric:tabular-nums}
+
+/* 空状态与提示 */
+.empty{border:1px dashed rgba(255,255,255,.14);border-radius:var(--radius);padding:26px 18px;text-align:center}
+.empty b{display:block;color:var(--fg2);font-size:13.5px;font-weight:500;margin-bottom:5px}
+.empty span{font-size:12px;color:var(--faint)}
+#toast{position:fixed;right:20px;bottom:20px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:11px 16px;font-size:13px;color:var(--fg);opacity:0;transform:translateY(8px);transition:all .2s;pointer-events:none;z-index:60;max-width:360px}
+#toast.on{opacity:1;transform:none}
+
+@media (max-width:1200px){ .sysgrid{grid-template-columns:repeat(3,1fr)} .visgrid{grid-template-columns:repeat(3,1fr)} }
+@media (max-width:1024px){ .kpis{grid-template-columns:repeat(2,1fr)} .simlayout{grid-template-columns:1fr} }
+@media (max-width:768px){
+  .app{grid-template-columns:1fr;height:auto;min-height:100vh}
+  .side{flex-direction:row;flex-wrap:wrap;align-items:center;border-right:0;border-bottom:1px solid var(--border-subtle);padding:10px}
+  .brand{padding:0 8px} .navbtn{width:auto} .navbtn span.txt{display:none} .side-gap,.sidehint{display:none}
+  .sidebtn{width:auto} main{padding:14px} .kpis{grid-template-columns:repeat(2,1fr)}
+  .sysgrid{grid-template-columns:repeat(2,1fr)} .kwrap{grid-template-columns:1fr}
+  .visgrid{grid-template-columns:repeat(2,1fr)} #v3canvas{height:360px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" data-od-id="sidebar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 13l1.8-4.6A2 2 0 0 1 6.7 7h10.6a2 2 0 0 1 1.9 1.4L21 13"/><rect x="2.5" y="13" width="19" height="5.2" rx="1.5"/><circle cx="7" cy="19.5" r="1.8"/><circle cx="17" cy="19.5" r="1.8"/></svg></div>
+      <div><b>跃迁车队工作台</b><span>一号车 · 三年台账 v2</span></div>
+    </div>
+    <nav aria-label="工作台视图">
+      <button class="navbtn" data-nav="car"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 13l1.8-4.6A2 2 0 0 1 6.7 7h10.6a2 2 0 0 1 1.9 1.4L21 13"/><rect x="2.5" y="13" width="19" height="5.2" rx="1.5"/><circle cx="7" cy="19.5" r="1.8"/><circle cx="17" cy="19.5" r="1.8"/></svg><span class="txt">整车台账</span></button>
+      <button class="navbtn" data-nav="three"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7.3 12 12l8.7-4.7"/><path d="M12 12v9"/></svg><span class="txt">3D 车模</span></button>
+      <button class="navbtn" data-nav="sim"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span class="txt">虚拟模拟</span></button>
+      <button class="navbtn" data-nav="tasks"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="7" rx="1"/></svg><span class="txt">任务看板</span><span class="cnt" id="navTasks"></span></button>
+      <button class="navbtn" data-nav="issues"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="txt">问题清单</span><span class="cnt" id="navIssues"></span></button>
+      <button class="navbtn" data-nav="decisions"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 14v7H3V3h14"/></svg><span class="txt">决策日志</span></button>
+      <button class="navbtn" data-nav="milestones"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="17" rx="2"/><line x1="16" y1="3" x2="16" y2="7"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="3" y1="11" x2="21" y2="11"/></svg><span class="txt">节点日历</span><span class="cnt" id="navMs"></span></button>
+    </nav>
+    <div class="side-gap"></div>
+    <button class="sidebtn" data-act="export"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 15v4H3v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="3" x2="12" y2="14"/></svg><span class="txt">导出数据包</span></button>
+    <button class="sidebtn" data-act="import"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 15v4H3v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="14"/></svg><span class="txt">导入数据包</span></button>
+    <button class="sidebtn" data-act="members"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="txt">成员名单</span></button>
+    <button class="sidebtn" data-act="data-mgmt"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span class="txt">数据管理</span></button>
+    <p class="sidehint">数据保存在这台电脑的浏览器里。周会前由队长导出数据包发到群里，队友导入即可合并。</p>
+    <input type="file" id="impfile" accept=".json,application/json" hidden>
+  </aside>
+
+  <div class="mainwrap">
+    <header class="topbar" data-od-id="topbar">
+      <h1 id="viewTitle">整车台账</h1>
+      <span class="sub" id="viewSub"></span>
+      <span class="savestate num" id="saveState"></span>
+    </header>
+    <main id="view" data-od-id="view"></main>
+  </div>
+</div>
+
+<div id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mTitle" id="modalCard"></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script id="core">
+'use strict';
+/* ==================================================================
+ * FSC_SIM：物理内核（与 lapsim/model.py 逐行对应，可在 Node 中单测）
+ * 计分公式来源：2026 年中国大学生方程式规则最终版
+ *   直线加速 D5.8.2 / 8字绕环 D6.8.3 / 高速避障 D7.8.1 /
+ *   耐久 D8.19.2 / 效率 D8.21（含 Kfuel≈0.494、26L/100km 与 1.333×两道零分线）
+ * ================================================================== */
+var FSC_SIM=(function(){
+  var G=9.81, RHO=1.225;
+  var FIELD={accel_Tmin:4.30,skid_Tmin:4.90,auto_Tmin:57.0,endur_Tmin:900.0,
+             eff_Vmin:2.8,eff_Vmax:6.5,total_laps:15,dist_km:22.0};
+  var TRACKS={skid_radius:9.075,auto:{n:14,L:35,R:8},endur:{n:10,L:90,R:15}};
+  var DEFAULTS={m_car:225,m_driver:75,P_wheel:40000,mu_eff:1.25,kappa_acc:0.75,
+               kappa_brake:1.0,CdA:0.85,Crr:0.015,n_gears:5,shift_time:0.35,
+               fd_mult:1.0,v_top_ref:30,eta_dl:0.85,eta_eng:0.27,
+               lhv:20.1,rho_fuel:791,idle_factor:1.15};
+  function mass(p){return p.m_car+p.m_driver;}
+  function traction(p,v){var fg=p.kappa_acc*p.mu_eff*mass(p)*G;var fp=v>0.5?p.P_wheel/v:fg*2;return Math.min(fg,fp);}
+  function resist(p,v){return 0.5*RHO*p.CdA*v*v+p.Crr*mass(p)*G;}
+  function gearFac(p,v){var s=p.fd_mult*p.v_top_ref;return v<=0.5*s?1:s/v;}
+  function accel75(p){
+    var m=mass(p),v=0,s=0,t=0,sh=0,vs=11.0,dt=0.002,acc=0,ser=[];
+    while(s<75){
+      var f=traction(p,v)*gearFac(p,v);
+      var a=(f-resist(p,v))/m;
+      if(a<0.05&&v>3)a=0.05;
+      if(v>=vs&&sh<p.n_gears-1){sh++;vs*=1.9;t+=p.shift_time;continue;}
+      v+=a*dt;s+=v*dt;t+=dt;acc+=dt;
+      if(acc>=0.05){acc=0;ser.push([t,v,s]);}
+    }
+    ser.push([t,v,s]);
+    return {t:t,vExit:v,shifts:sh,series:ser};
+  }
+  function skidpad(p){var r=TRACKS.skid_radius,v=Math.sqrt(p.mu_eff*G*r);return {t:2*Math.PI*r/v,v:v,r:r};}
+  function sawtooth(p,spec){
+    var n=spec.n,L=spec.L,R=spec.R,m=mass(p);
+    var vc=Math.sqrt(p.mu_eff*G*R),tc=Math.PI*R/vc;
+    var dt=0.005,t=0,e=0,s=0,acc=0,samples=[];
+    var ab=p.kappa_brake*p.mu_eff*G;
+    for(var i=0;i<n;i++){
+      var z=0,v=vc;
+      while(z<L){
+        var rem=L-z,vb=Math.sqrt(vc*vc+2*ab*rem);
+        var f=traction(p,v)*gearFac(p,v);
+        var ad=(f-resist(p,v))/m;if(ad<0)ad=0;
+        if(v>=vb){v-=ab*dt;if(v<vc)v=vc;}
+        else{v+=ad*dt;e+=f*v*dt;}
+        z+=v*dt;t+=dt;s+=v*dt;acc+=dt;
+        if(acc>=0.1){acc=0;samples.push([t,v,s]);}
+      }
+      t+=tc;s+=Math.PI*R;e+=resist(p,vc)*vc*tc;samples.push([t,vc,s]);
+    }
+    return {t:t,e:e,samples:samples,lapLen:s};
+  }
+  function fuelL(p,eJ){var ec=eJ/p.eta_dl;var ef=ec/1e6/p.eta_eng*p.idle_factor;var kg=ef/p.lhv;return kg/p.rho_fuel*1000;}
+  function perf(a,b){var r=(a-1)/(b-1);return r>0?r:0;}
+  function scoreAccel(t,min){if(t==null)return 0;var tm=1.5*min;return Math.min(75,71.5*perf(tm/t,tm/min)+3.5);}
+  function scoreSkid(t,min){if(t==null)return 0;var tm=1.25*min;return Math.min(50,47.5*Math.pow(perf(tm/t,tm/min),2)+2.5);}
+  function scoreAuto(t,min){if(t==null)return 0;var tm=1.45*min;return Math.min(150,142.5*perf(tm/t,tm/min)+7.5);}
+  function scoreEndur(t,min,fin,laps){if(!fin)return 20*laps/FIELD.total_laps;var tm=1.5*min;if(t>tm)return 50;return Math.min(300,250*perf(tm/t,tm/min)+50);}
+  function scoreEff(t,min,v,p){
+    if(t==null)return 0;
+    if(t>1.333*min)return 0;
+    var k=p.lhv*p.rho_fuel/(42.7*753);
+    var l100=v*k/FIELD.dist_km*100;
+    if(l100>26)return 0;
+    var et=min*FIELD.eff_Vmin/(t*v*k);
+    var emax=1/k;
+    var emin=FIELD.eff_Vmin/(1.333*FIELD.eff_Vmax*k);
+    if(et>=emax)return 100;
+    if(et<=emin)return 0;
+    return Math.max(0,Math.min(100,100*((emin/et)-1)/((emin/emax)-1)));
+  }
+  function evaluate(p,pfin){
+    pfin=(pfin==null)?0.5:pfin;
+    var a=accel75(p),sk=skidpad(p),au=sawtooth(p,TRACKS.auto),en=sawtooth(p,TRACKS.endur);
+    var nl=FIELD.total_laps,ten=en.t*nl,vf=fuelL(p,en.e*nl);
+    var s={};
+    s.accel=scoreAccel(a.t,FIELD.accel_Tmin);
+    s.skid=scoreSkid(sk.t,FIELD.skid_Tmin);
+    s.auto=scoreAuto(au.t,FIELD.auto_Tmin);
+    s.endur=scoreEndur(ten,FIELD.endur_Tmin,true,nl);
+    s.endurDnf=scoreEndur(null,FIELD.endur_Tmin,false,Math.round(nl*0.6));
+    s.eff=scoreEff(ten,FIELD.endur_Tmin,vf,p);
+    s.totalIf=s.accel+s.skid+s.auto+s.endur+s.eff;
+    s.totalExp=s.accel+s.skid+s.auto+pfin*(s.endur+s.eff)+(1-pfin)*s.endurDnf;
+    return {times:{accel:a.t,accelExit:a.vExit,shifts:a.shifts,accelSeries:a.series,
+                   skid:sk,autoT:au.t,autoSamples:au.samples,autoLen:au.lapLen,
+                   endurT:en.t,endurSamples:en.samples,endurLen:en.lapLen,
+                   endurTotal:ten,fuelL:vf},scores:s};
+  }
+  function sweepFinalDrive(p){
+    var best=null,bfd=null,fd=0.80;
+    while(fd<=1.35+1e-9){
+      var q=Object.assign({},p);q.fd_mult=fd;
+      var t=accel75(q).t;
+      if(best==null||t<best){best=t;bfd=fd;}
+      fd+=0.05;
+    }
+    return {t:best,fd:bfd};
+  }
+  function sensitivity(p){
+    var base=evaluate(p),rows=[];
+    function delta(name,ch){
+      var q=Object.assign({},p,ch);
+      var sc=evaluate(q);
+      rows.push([name,sc.scores.totalExp-base.scores.totalExp,sc.scores.totalIf-base.scores.totalIf]);
+    }
+    delta('整车减重10kg',{m_car:p.m_car-10});
+    delta('整车减重25kg',{m_car:p.m_car-25});
+    delta('轮上功率加5kW',{P_wheel:p.P_wheel+5e3});
+    delta('附着系数加0.10（轮胎与定位）',{mu_eff:p.mu_eff+0.10});
+    delta('附着系数加0.25（轮胎与调校）',{mu_eff:p.mu_eff+0.25});
+    delta('换挡时间缩到0.20s',{shift_time:0.20});
+    var sw=sweepFinalDrive(p);
+    var da=scoreAccel(sw.t,FIELD.accel_Tmin)-base.scores.accel;
+    rows.push(['传动比整体优化，最优系数 '+sw.fd.toFixed(2),da,da]);
+    var q=Object.assign({},p);q.idle_factor=p.idle_factor*0.85;
+    var sc=evaluate(q);
+    rows.push(['标定改善，燃油开销少15%',sc.scores.totalExp-base.scores.totalExp,sc.scores.totalIf-base.scores.totalIf]);
+    var sp=evaluate(p,0.70);
+    rows.push(['测试到位，完赛概率到70%',sp.scores.totalExp-base.scores.totalExp,0]);
+    return rows;
+  }
+  return {G:G,RHO:RHO,FIELD:FIELD,TRACKS:TRACKS,DEFAULTS:DEFAULTS,mass:mass,
+          traction:traction,resist:resist,gearFac:gearFac,accel75:accel75,
+          skidpad:skidpad,sawtooth:sawtooth,fuelL:fuelL,scoreAccel:scoreAccel,
+          scoreSkid:scoreSkid,scoreAuto:scoreAuto,scoreEndur:scoreEndur,
+          scoreEff:scoreEff,evaluate:evaluate,sweepFinalDrive:sweepFinalDrive,
+          sensitivity:sensitivity};
+})();
+
+/* ==================================================================
+ * CAR3D：程序化整车几何（一号车，米制，y 向上，z 向前）
+ * 每个面带子系统 sid 与爆炸方向 dir，供渲染器着色、拾取与爆炸视图。
+ * ================================================================== */
+var CAR3D=(function(){
+  var FACES=[]; // {p:[pt...], sid, dir, a(alpha)}
+  var SIDS=[];
+  function push(sid,pts,dir,a){FACES.push({p:pts,sid:sid,dir:dir||null,a:(a==null?1:a)});if(SIDS.indexOf(sid)<0)SIDS.push(sid);}
+  function tri(sid,a,b,c,dir,al){push(sid,[a,b,c],dir,al);}
+  function quad(sid,a,b,c,d,dir,al){push(sid,[a,b,c,d],dir,al);}
+  function tube(sid,ax,ay,az,bx,by,bz,r,seg,dir,al){
+    seg=seg||8;
+    var a=[ax,ay,az],b=[bx,by,bz];
+    var ab=[bx-ax,by-ay,bz-az];
+    var len=Math.hypot(ab[0],ab[1],ab[2]);
+    if(len<1e-6)return;
+    var w=[ab[0]/len,ab[1]/len,ab[2]/len];
+    var u=[0,1,0];
+    if(Math.abs(w[1])>0.9)u=[1,0,0];
+    var uv=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];
+    var ul=Math.hypot(uv[0],uv[1],uv[2]);uv=[uv[0]/ul,uv[1]/ul,uv[2]/ul];
+    var vv=[w[1]*uv[2]-w[2]*uv[1],w[2]*uv[0]-w[0]*uv[2],w[0]*uv[1]-w[1]*uv[0]];
+    var pa=[],pb=[];
+    for(var i=0;i<seg;i++){
+      var th=i/seg*2*Math.PI,ct=Math.cos(th),st=Math.sin(th);
+      pa.push([ax+r*(uv[0]*ct+vv[0]*st),ay+r*(uv[1]*ct+vv[1]*st),az+r*(uv[2]*ct+vv[2]*st)]);
+      pb.push([bx+r*(uv[0]*ct+vv[0]*st),by+r*(uv[1]*ct+vv[1]*st),bz+r*(uv[2]*ct+vv[2]*st)]);
+    }
+    for(i=0;i<seg;i++){
+      var j=(i+1)%seg;
+      quad(sid,pa[i],pa[j],pb[j],pb[i],dir,al);
+    }
+    // 端盖
+    for(i=0;i<seg;i++){
+      j=(i+1)%seg;
+      tri(sid,b,pb[i],pb[j],dir,al);
+      tri(sid,a,pa[j],pa[i],dir,al);
+    }
+  }
+  function box(sid,cx,cy,cz,sx,sy,sz,dir,al){
+    var x0=cx-sx/2,x1=cx+sx/2,y0=cy-sy/2,y1=cy+sy/2,z0=cz-sz/2,z1=cz+sz/2;
+    quad(sid,[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],dir,al); // -z
+    quad(sid,[x1,y0,z1],[x0,y0,z1],[x0,y1,z1],[x1,y1,z1],dir,al); // +z
+    quad(sid,[x0,y0,z1],[x0,y0,z0],[x0,y1,z0],[x0,y1,z1],dir,al); // -x
+    quad(sid,[x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],dir,al); // +x
+    quad(sid,[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],dir,al); // +y
+    quad(sid,[x0,y0,z1],[x1,y0,z1],[x1,y0,z0],[x0,y0,z0],dir,al); // -y
+  }
+  function ringXY(sid,cx,cy,cz,R,r,seg,dir,al){
+    seg=seg||16;
+    var pts=[];
+    for(var i=0;i<seg;i++){
+      var th=i/seg*2*Math.PI;
+      pts.push([cx+R*Math.cos(th),cy+R*Math.sin(th),cz]);
+    }
+    for(i=0;i<seg;i++){
+      var j=(i+1)%seg;
+      tube(sid,pts[i][0],pts[i][1],pts[i][2],pts[j][0],pts[j][1],pts[j][2],r,6,dir,al);
+    }
+  }
+  function sph(sid,cx,cy,cz,r,la,lo,dir,al){
+    la=la||8;lo=lo||10;
+    for(var i=0;i<la;i++){
+      var t0=i/la*Math.PI-Math.PI/2,t1=(i+1)/la*Math.PI-Math.PI/2;
+      for(var j=0;j<lo;j++){
+        var f0=j/lo*2*Math.PI,f1=(j+1)/lo*2*Math.PI;
+        function pt(t,f){return [cx+r*Math.cos(t)*Math.cos(f),cy+r*Math.sin(t),cz+r*Math.cos(t)*Math.sin(f)];}
+        quad(sid,pt(t0,f0),pt(t0,f1),pt(t1,f1),pt(t1,f0),dir,al);
+      }
+    }
+  }
+  /* ---------- 几何搭建（爆炸方向随零件） ---------- */
+  var D={
+    frame:[0,0,0], body:[0,1.35,0], suspF:[0,0.7,0.3], suspR:[0,0.7,-0.3],
+    steer:[0,0.25,0.95], power:[0,0.9,0], fuel:[0,0.9,0], cool:[0,0.35,1.1],
+    elec:[0,1.15,0], cockpit:[0,0.5,0]
+  };
+  function L(){return [-1,0.2,0];} function R(){return [1,0.2,0];}
+  function build(){
+    var i,s,x,z;
+    /* -- 车架（含缓冲结构） -- */
+    for(s=-1;s<=1;s+=2){
+      x=0.30*s;
+      tube('frame',x,0.14,-1.00,x,0.14,0.92,0.014,8);
+      tube('frame',x,0.14,0.85,x,0.50,0.85,0.014,8);      // 前隔板立柱
+      tube('frame',x,0.14,-0.18,x,0.92,-0.18,0.014,8);   // 主环
+      tube('frame',x,0.14,-0.88,x,0.82,-0.88,0.014,8);   // 后环
+      tube('frame',x,0.92,-0.18,x*0.9,0.82,-0.88,0.014,8);
+      tube('frame',x,0.14,0.35,x,0.50,0.85,0.014,8);      // 前斜撑
+      tube('frame',x,0.50,0.30,x,0.80,0.30,0.014,8);      // 前环（侧）
+    }
+    var zs=[-0.85,-0.55,-0.25,0.05,0.35,0.65,0.85];
+    for(i=0;i<zs.length;i++)tube('frame',-0.30,0.14,zs[i],0.30,0.14,zs[i],0.012,8);
+    tube('frame',-0.30,0.50,0.85,0.30,0.50,0.85,0.012,8);
+    tube('frame',-0.30,0.92,-0.18,0.30,0.92,-0.18,0.012,8);
+    tube('frame',-0.30,0.82,-0.88,0.30,0.82,-0.88,0.012,8);
+    tube('frame',-0.30,0.80,0.30,0.30,0.80,0.30,0.012,8);
+    tube('frame',-0.26,0.92,0.30,0.26,0.92,0.30,0.012,8);
+    box('frame',0,0.30,1.06,0.30,0.34,0.32);             // 缓冲结构（防撞块）
+    /* -- 轮组 + 制动 -- */
+    var wh=[[0.615,0.78],[-0.615,0.78],[0.615,-0.78],[-0.615,-0.78]];
+    for(i=0;i<4;i++){
+      var wx=wh[i][0],wz=wh[i][1];
+      var dir=(wx>0)?R():L();
+      tube('wheel',wx-0.075,0.235,wz,wx+0.075,0.235,wz,0.235,16,dir); // 胎（沿 x 轴的短圆柱）
+      tube('wheel',wx-0.05,0.235,wz,wx+0.05,0.235,wz,0.098,10,dir);  // 轮辋
+      tube('brake',wx-Math.sign(wx)*0.11,0.235,wz,wx-Math.sign(wx)*0.135,0.235,wz,0.125,12,dir); // 制动盘
+      box('brake',wx-Math.sign(wx)*0.16,0.30,wz,0.05,0.08,0.10,dir); // 卡钳
+    }
+    /* -- 悬架（前/后） -- */
+    var susp=[['suspF',0.66,0.68,0.78,D.suspF],['suspR',-0.66,-0.68,-0.78,D.suspR]];
+    for(i=0;i<2;i++){
+      var sid=susp[i][0],pu=susp[i][1],pl=susp[i][2],wz=susp[i][3],dd=susp[i][4];
+      for(s=-1;s<=1;s+=2){
+        var x2=0.24*s;
+        tube(sid,x2,0.34,pu,0.58*s,0.33,wz-0.06,0.011,6,dd);
+        tube(sid,x2,0.34,pu,0.58*s,0.33,wz+0.06,0.011,6,dd);
+        tube(sid,x2,0.16,pl+0.02,0.58*s,0.15,wz-0.06,0.011,6,dd);
+        tube(sid,x2,0.16,pl+0.02,0.58*s,0.15,wz+0.06,0.011,6,dd);
+        tube(sid,0.52*s,0.15,wz,0.20*s,0.62,wz-0.12,0.009,6,dd); // 推杆
+        tube(sid,0.20*s,0.62,wz-0.12,0.20*s,0.80,wz-0.16,0.022,6,dd); // 弹簧
+      }
+    }
+    /* -- 转向 -- */
+    tube('steer',-0.30,0.24,0.62,0.30,0.24,0.62,0.015,8,D.steer);
+    tube('steer',0,0.42,0.30,0,0.32,0.58,0.012,6,D.steer);
+    tube('steer',0.30,0.24,0.62,0.56,0.20,0.76,0.009,6,D.steer);
+    tube('steer',-0.30,0.24,0.62,-0.56,0.20,0.76,0.009,6,D.steer);
+    ringXY('steer',0,0.55,0.26,0.13,0.014,14,D.steer);
+    /* -- 动力总成 -- */
+    box('power',0,0.34,-0.72,0.36,0.34,0.42,D.power);
+    box('power',0,0.55,-0.72,0.30,0.08,0.38,D.power);
+    tube('power',0,0.60,-0.64,0,0.76,-0.60,0.05,8,D.power);
+    tube('power',0.17,0.42,-0.92,0.13,0.40,-1.12,0.028,6,D.power);
+    tube('power',-0.17,0.42,-0.92,-0.13,0.40,-1.12,0.028,6,D.power);
+    tube('power',0.0,0.26,-0.97,0.0,0.26,-0.985,0.085,10,D.power);
+    /* -- 燃油 -- */
+    box('fuel',0,0.40,-0.40,0.30,0.22,0.16,D.fuel);
+    tube('fuel',0.10,0.51,-0.42,0.14,0.62,-0.44,0.018,6,D.fuel);
+    /* -- 冷却 -- */
+    box('cool',0,0.38,0.78,0.42,0.30,0.05,D.cool);
+    tube('cool',0.18,0.28,0.72,0.12,0.24,-0.60,0.016,6,D.cool);
+    tube('cool',-0.18,0.28,0.72,-0.12,0.24,-0.60,0.016,6,D.cool);
+    /* -- 电气与数据 -- */
+    box('elec',0.24,0.52,-0.28,0.10,0.05,0.13,D.elec);
+    box('elec',-0.24,0.24,-0.60,0.13,0.09,0.17,D.elec);
+    /* -- 座舱 -- */
+    box('cockpit',0,0.15,0.10,0.56,0.015,1.05,D.cockpit);
+    quad('cockpit',[-0.22,0.20,0.06],[0.22,0.20,0.06],[0.22,0.70,-0.20],[-0.22,0.70,-0.20],D.cockpit);
+    quad('cockpit',[-0.22,0.20,0.02],[0.22,0.20,0.02],[0.22,0.70,-0.24],[-0.22,0.70,-0.24],D.cockpit);
+    sph('cockpit',0,0.74,-0.08,0.13,7,9,D.cockpit);
+    box('cockpit',0,0.36,0.10,0.32,0.28,0.26,D.cockpit);
+    box('cockpit',0,0.20,0.55,0.22,0.10,0.06,D.cockpit);
+    /* -- 车身覆盖件（半透明） -- */
+    quad('body',[-0.26,0.14,0.92],[-0.06,0.22,1.26],[-0.06,0.30,1.26],[-0.26,0.46,0.92],D.body,0.32);
+    quad('body',[0.26,0.14,0.92],[0.26,0.46,0.92],[0.06,0.30,1.26],[0.06,0.22,1.26],D.body,0.32);
+    quad('body',[-0.26,0.46,0.92],[-0.06,0.30,1.26],[0.06,0.30,1.26],[0.26,0.46,0.92],D.body,0.32);
+    quad('body',[-0.26,0.14,0.92],[0.26,0.14,0.92],[0.06,0.22,1.26],[-0.06,0.22,1.26],D.body,0.32);
+    box('body',-0.335,0.28,0.10,0.07,0.18,0.90,D.body,0.30);
+    box('body',0.335,0.28,0.10,0.07,0.18,0.90,D.body,0.30);
+    quad('body',[-0.20,0.66,-0.50],[0.20,0.66,-0.50],[0.16,0.30,-1.05],[-0.16,0.30,-1.05],D.body,0.30);
+    quad('body',[-0.20,0.70,-0.50],[0.20,0.70,-0.50],[0.20,0.66,-0.50],[-0.20,0.66,-0.50],D.body,0.30);
+    return {faces:FACES,sids:SIDS};
+  }
+  return {build:build};
+})();
+
+if(typeof module!=='undefined'&&module.exports){module.exports={FSC_SIM:FSC_SIM,CAR3D:CAR3D};}
+</script>
+
+<script>
+'use strict';
+/* ==================================================================
+ * 工作台 UI
+ * ================================================================== */
+var KEY='fscc-teamhub-v1';
+var STATUS={
+  concept:{label:'构思',w:10,v:'--st-concept',hex:'#8a8f98'},
+  design:{label:'设计中',w:30,v:'--st-design',hex:'#7ea2f2'},
+  supply:{label:'采购/加工',w:50,v:'--st-supply',hex:'#e8b93e'},
+  built:{label:'已装配',w:70,v:'--st-built',hex:'#5ac8b0'},
+  tuned:{label:'调试中',w:85,v:'--st-tuned',hex:'#f0955a'},
+  verified:{label:'已验证',w:100,v:'--st-verified',hex:'#3fbf7f'}
+};
+var SYSCOL={frame:'#9aa4b2',body:'#c9a86f',suspF:'#6fa8dc',suspR:'#8f6fdc',steer:'#dcb46f',
+            brake:'#e07a7a',wheel:'#565a63',power:'#e8905a',fuel:'#5fd0a8',cool:'#66c3e0',
+            elec:'#e0d05a',cockpit:'#b08ae0'};
+var SEV={block:{label:'车检阻断',v:'--danger'},major:{label:'重要',v:'--warn'},minor:{label:'一般',v:'--st-concept'}};
+var PRIO={high:{label:'高',v:'--danger'},mid:{label:'中',v:'--warn'},low:{label:'低',v:'--st-concept'}};
+var TASKST={todo:'待办',doing:'进行中',done:'已完成'};
+var PARTST=['待购','已购','到货','装机'];
+
+function sampleSubs(){return [
+  {sid:'frame',name:'车架与缓冲结构',owner:'',status:'design',massT:45,massA:null,budget:null,ifc:'与悬架、转向、发动机安装点共用硬点坐标系；缓冲结构按官方标准件采购',note:'4130 钢管桁架 + 官方认证标准防撞块，省掉自做碰撞测试',next:'3 月前完成图纸与强度计算文件',
+   parts:[{id:'p1',name:'4130 无缝钢管',spec:'Φ25.4×2',qty:12,price:95,supplier:'待定',status:'待购'},
+          {id:'p2',name:'标准防撞块',spec:'官方认证（FSAE/CF-01/蜂窝）',qty:1,price:1500,supplier:'官方渠道',status:'待购'}]},
+  {sid:'body',name:'车身与覆盖件',owner:'',status:'concept',massT:9,massA:null,budget:null,ifc:'',note:'一号车只做简单覆盖件，空气动力学放到二号车',next:'',parts:[]},
+  {sid:'suspF',name:'前悬架',owner:'',status:'concept',massT:7.5,massA:null,budget:null,ifc:'硬点与车架坐标绑定；推杆角度改前必须和车架组对一次',note:'不等长双 A 臂推杆悬架，外购成熟减振器',next:'',parts:[]},
+  {sid:'suspR',name:'后悬架',owner:'',status:'concept',massT:7.5,massA:null,budget:null,ifc:'',note:'与车架硬点一起定，接缝处最容易返工',next:'',parts:[]},
+  {sid:'steer',name:'转向系统',owner:'',status:'concept',massT:3,massA:null,budget:null,ifc:'',note:'',next:'',parts:[]},
+  {sid:'brake',name:'制动系统',owner:'',status:'concept',massT:8,massA:null,budget:null,ifc:'',note:'制动灯、倾斜测试都是车检必过项',next:'',parts:[]},
+  {sid:'wheel',name:'轮组',owner:'',status:'concept',massT:23,massA:null,budget:null,ifc:'',note:'10 寸轮辋，轮胎是全场最值钱的一分钱',next:'尽早锁定轮胎采购渠道',parts:[]},
+  {sid:'power',name:'动力总成',owner:'',status:'design',massT:62,massA:null,budget:null,ifc:'发动机安装点、传动链中心线与后悬架硬点联动',note:'钱江 QJ467MU-2（本体 61 kg）；2027 年吉利是否继续支持待确认',next:'确认 2027 年甲醇组支持政策',parts:[]},
+  {sid:'fuel',name:'燃油系统',owner:'',status:'design',massT:9,massA:null,budget:null,ifc:'油箱位置影响质心；供油管路与冷却水路走向要在图上分开',note:'全部湿件用不锈钢/PTFE/氟橡胶——甲醇腐蚀普通尼龙和橡胶',next:'出耐醇材料清单并在采购单上标红',parts:[]},
+  {sid:'cool',name:'冷却系统',owner:'',status:'concept',massT:8,massA:null,budget:null,ifc:'',note:'规则限制只能用水做介质',next:'',parts:[]},
+  {sid:'elec',name:'电气与数据',owner:'',status:'design',massT:16,massA:null,budget:null,ifc:'线束接插件标准全队统一；数据通道表是唯一事实源',note:'第一年以数据采集为主：轮速、悬架行程、转向角、制动压力、IMU',next:'定数据通道表',parts:[]},
+  {sid:'cockpit',name:'座舱与人机',owner:'',status:'concept',massT:17,massA:null,budget:null,ifc:'',note:'5 秒出舱是车检必过项，安全带有有效期要求',next:'',parts:[]}
+];}
+var SAMPLE={
+  meta:{v:2,name:'一号车',updated:0},
+  members:{names:['成员A','成员B','成员C','成员D','成员E','成员F'],updated:0},
+  sim:{params:null,updated:0},
+  subsystems:sampleSubs(),
+  tasks:[
+    {id:'t1',title:'核实六人学籍注册在哪所学校、学位由谁颁发',owner:'',due:'2026-12-31',status:'todo',prio:'high',link:'',note:'报委员会前必须查清；官网未写明注册学校',updated:1},
+    {id:'t2',title:'向三亚学院提交建队申请（书面）',owner:'',due:'2027-01-10',status:'todo',prio:'high',link:'',note:'争取拿到书面批文：注册、指导教师、场地、经费',updated:1},
+    {id:'t3',title:'联系星迹车队谈结盟：联合测试、设计评审、备件互通',owner:'',due:'2027-01-20',status:'todo',prio:'mid',link:'',note:'企业学习期间先线上沟通',updated:1},
+    {id:'t4',title:'整车设计任务书 v0.1：质量、轴距、传动比、减速度目标',owner:'',due:'2027-01-31',status:'doing',prio:'high',link:'frame',note:'用虚拟模拟的敏感性排序定优先级',updated:1},
+    {id:'t5',title:'车辆侧规则符合性清单（T 章 + CV 章逐条过）',owner:'',due:'2027-02-28',status:'todo',prio:'high',link:'',note:'条款 → 车上哪里满足 → 车检给裁判看什么证据',updated:1},
+    {id:'t6',title:'确认 2027 年甲醇发动机支持政策并预订发动机与轮组',owner:'',due:'2027-02-28',status:'todo',prio:'mid',link:'power',note:'',updated:1}
+  ],
+  issues:[
+    {id:'i1',title:'六人学籍归属未确认',sev:'block',link:'',owner:'',found:'2026-12-14',status:'open',note:'可能不满足"车队成员须为本校注册学生"的规定，全盘前提',updated:1},
+    {id:'i2',title:'六人同时是吉利正式员工，报名身份需向组委会说明',sev:'major',link:'',owner:'',found:'2026-12-14',status:'open',note:'报名前书面说明，确认是否有限制',updated:1},
+    {id:'i3',title:'2027 年甲醇发动机支持政策未公布',sev:'major',link:'power',owner:'',found:'2026-12-14',status:'open',note:'若吉利不再提供 QJ467MU-2，需要备选机型',updated:1}
+  ],
+  decisions:[
+    {id:'d1',date:'2026-12-14',title:'一号车技术路线',choice:'4130 钢管车架 + 吉利原装甲醇机 + 不做空气动力学，电控以数据采集为主',reason:'首年差距在完赛而非圈速（首年车队普遍 100–380 分）；仿真显示轮胎与测试的分值远高于功率',alt:'单体壳、自制增压——放到二、三号车再议',link:'',updated:1}
+  ],
+  milestones:[
+    {id:'m1',date:'2026-12-31',title:'核实学籍注册学校',type:'internal',note:'决定能否以三亚学院名义报名',updated:1},
+    {id:'m2',date:'2027-01-10',title:'向三亚学院提交建队申请',type:'internal',note:'',updated:1},
+    {id:'m3',date:'2027-01-15',title:'路径决策点',type:'internal',note:'学校层面无进展即启动联合车队方案',updated:1},
+    {id:'m4',date:'2027-02-15',title:'三亚学院书面同意截止',type:'internal',note:'批不下来就转与星迹组联合车队',updated:1},
+    {id:'m5',date:'2027-03-07',title:'报名与规则答题截止',type:'official',note:'按 2026 年节奏推测，以官方公告为准',updated:1},
+    {id:'m6',date:'2027-05-12',title:'保险截止',type:'official',note:'按 2026 年节奏推测',updated:1},
+    {id:'m7',date:'2027-09-17',title:'技术文件提交',type:'official',note:'迟交每天扣 10 分，超 7 天退赛——队长盯日历',updated:1},
+    {id:'m8',date:'2027-11-03',title:'参赛周（成都）',type:'official',note:'按 2026 年节奏推测',updated:1}
+  ],
+  tests:[]
+};
+
+/* ============ 工具 ============ */
+function $(s){return document.querySelector(s);}
+function $all(s){return Array.prototype.slice.call(document.querySelectorAll(s));}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function daysUntil(iso){if(!iso)return null;var t=new Date(todayISO()+'T00:00:00'),d=new Date(iso+'T00:00:00');return Math.round((d-t)/864e5);}
+function fmtD(iso){return iso||'—';}
+function sysName(sid){var s=db.subsystems.find(function(x){return x.sid===sid;});return s?s.name:'全队';}
+function stPill(st){return '<span class="pill" style="color:var('+STATUS[st].v+');background:color-mix(in srgb,var('+STATUS[st].v+') 15%,transparent)">'+STATUS[st].label+'</span>';}
+function ownerName(o){return o||'未分配';}
+function plusSvg(){return '<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';}
+function bomSum(s){var t=0;(s.parts||[]).forEach(function(p){t+=(parseFloat(p.price)||0)*(parseFloat(p.qty)||0);});return t;}
+
+var toastT=null;
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on');},3600);}
+
+/* ============ 存取 ============ */
+var db=null;
+function load(){
+  var raw=null;
+  try{raw=localStorage.getItem(KEY);}catch(e){raw=null;}
+  if(raw){try{var d=JSON.parse(raw);if(d&&d.subsystems&&d.subsystems.length){db=d;ensure();return;}}catch(e){}}
+  db=JSON.parse(JSON.stringify(SAMPLE));ensure();
+}
+function ensure(){
+  ['tasks','issues','decisions','milestones','tests'].forEach(function(k){if(!Array.isArray(db[k]))db[k]=[];});
+  if(!db.members)db.members={names:['成员A','成员B','成员C','成员D','成员E','成员F'],updated:0};
+  if(!db.meta)db.meta={v:2,name:'一号车',updated:0};
+  if(!db.sim)db.sim={params:null,updated:0};
+  if(!db.sim.params)db.sim.params=Object.assign({},FSC_SIM.DEFAULTS);
+  db.subsystems.forEach(function(s){
+    if(!Array.isArray(s.parts))s.parts=[];
+    if(s.ifc==null)s.ifc='';
+  });
+}
+function save(silent){
+  db.meta.updated=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(db));
+    var d=new Date();$('#saveState').textContent='已保存 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  }catch(e){$('#saveState').textContent='本浏览器不允许保存（隐私模式？）——请用导出数据包';if(!silent)toast('保存失败：浏览器禁止本机存储。数据还能用，但请随手导出数据包备份。');}
+}
+
+/* ============ 2D 整车图 ============ */
+var CAR_SVG='<svg id="carSvg" viewBox="0 0 840 300" role="img" aria-label="整车侧视示意图：十二个子系统分区，颜色代表所处阶段">'
++'<line x1="30" y1="282" x2="810" y2="282" stroke="rgba(255,255,255,.07)"/>'
++'<g fill="#101113" stroke="rgba(255,255,255,.06)">'
++'<polygon points="64,232 150,212 340,206 470,206 640,210 700,224 700,240 640,252 470,252 340,252 150,252 64,246"/>'
++'<path d="M470,206 L470,132 Q470,118 484,118 L496,118 Q510,118 510,132 L510,206 Z"/>'
++'<path d="M300,206 L300,150 Q300,138 312,138 L322,138 Q334,138 334,150 L334,206 Z"/>'
++'</g>'
++'<circle cx="398" cy="176" r="12" fill="#23262b" stroke="rgba(255,255,255,.1)"/>'
++'<circle cx="252" cy="232" r="24" fill="none" stroke="rgba(255,255,255,.09)"/>'
++'<circle cx="612" cy="232" r="24" fill="none" stroke="rgba(255,255,255,.09)"/>'
++'<g class="zone" data-sid="frame" tabindex="0" role="button" aria-label="查看 车架与缓冲结构 台账">'
++'<rect class="zf" x="58" y="224" width="26" height="16" rx="2"/><polygon class="zf" points="64,232 150,218 340,212 470,212 640,216 700,224 700,238 640,246 470,246 340,246 150,246 64,242"/>'
++'<path class="zs" d="M470,206 L470,132 Q470,118 484,118 L496,118 Q510,118 510,132 L510,206" fill="none" stroke-width="3"/>'
++'<path class="zs" d="M300,206 L300,150 Q300,138 312,138 L322,138 Q334,138 334,150 L334,206" fill="none" stroke-width="3"/>'
++'<circle class="zbadge" cx="150" cy="229" r="9"/><text x="150" y="232.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--badge-ink)">1</text></g>'
++'<g class="zone" data-sid="body" tabindex="0" role="button" aria-label="查看 车身与覆盖件 台账">'
++'<polygon class="zf" points="66,224 150,202 330,197 330,209 150,216 66,231"/><polygon class="zf" points="696,208 718,215 714,240 696,231"/>'
++'<circle class="zbadge" cx="105" cy="207" r="9"/><text x="105" y="210.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--badge-ink)">2</text></g>'
++'<g class="zone" data-sid="suspF" tabindex="0" role="button" aria-label="查看 前悬架 台账">'
++'<polygon class="zf" points="238,190 296,214 198,214"/><circle class="zbadge" cx="252" cy="204" r="9"/><text x="252" y="207.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--badge-ink)">3</text></g>'
++'<g class="zone" data-sid="suspR" tabindex="0" role="button" aria-label="查看 后悬架 台账">'
++'<polygon class="zf" points="622,190 668,214 570,214"/><circle class="zbadge" cx="614" cy="204" r="9"/><text x="614" y="207.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--badge-ink)">4</text></g>'
++'<g class="zone" data-sid="steer" tabindex="0" role="button" aria-label="查看 转向系统 台账">'
++'<rect class="zf" x="286" y="216" width="36" height="24" rx="2"/><circle class="zbadge" cx="304" cy="228" r="9"/><text x="304" y="231.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--badge-ink)">5</text></g>'
++'<g class="zone" data-sid="brake" tabindex="0" role="button" aria-label="查看 制动系统 台账">'
++'<circle class="zf" cx="252" cy="232" r="14"/><circle class="zf" cx="612" cy="232" r="14"/>'
++'<circle class="zbadge" cx="252" cy="232" r="9"/><text x="252" y="235.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--badge-ink)">6</text></g>'
++'<g class="zone" data-sid="wheel" tabindex="0" role="button" aria-label="查看 轮组 台账">'
++'<circle class="zs" cx="252" cy="232" r="46" fill="none" stroke-width="11"/><circle class="zs" cx="612" cy="232" r="46" fill="none" stroke-width="11"/>'
++'<circle class="zbadge" cx="252" cy="180" r="9"/><text x="252" y="183.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--badge-ink)">7</text></g>'
++'<g class="zone" data-sid="power" tabindex="0" role="button" aria-label="查看 动力总成 台账">'
++'<rect class="zf" x="516" y="150" width="118" height="54" rx="4"/><circle class="zbadge" cx="575" cy="177" r="9"/><text x="575" y="180.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--badge-ink)">8</text></g>'
++'<g class="zone" data-sid="fuel" tabindex="0" role="button" aria-label="查看 燃油系统 台账">'
++'<rect class="zf" x="448" y="192" width="44" height="20" rx="2"/><circle class="zbadge" cx="470" cy="202" r="9"/><text x="470" y="205.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--badge-ink)">9</text></g>'
++'<g class="zone" data-sid="cool" tabindex="0" role="button" aria-label="查看 冷却系统 台账">'
++'<rect class="zf" x="498" y="152" width="16" height="52" rx="2"/><circle class="zbadge" cx="506" cy="178" r="9"/><text x="506" y="181.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--badge-ink)">10</text></g>'
++'<g class="zone" data-sid="elec" tabindex="0" role="button" aria-label="查看 电气与数据 台账">'
++'<rect class="zf" x="644" y="198" width="48" height="36" rx="3"/><circle class="zbadge" cx="668" cy="216" r="9"/><text x="668" y="219.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--badge-ink)">11</text></g>'
++'<g class="zone" data-sid="cockpit" tabindex="0" role="button" aria-label="查看 座舱与人机 台账">'
++'<rect class="zf" x="340" y="150" width="120" height="52" rx="6"/><circle class="zbadge" cx="352" cy="164" r="9"/><text x="352" y="167.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--badge-ink)">12</text></g>'
++'</svg>';
+
+function paintZones(){
+  $all('#carSvg .zone').forEach(function(g){
+    var s=db.subsystems.find(function(x){return x.sid===g.dataset.sid;});if(!s)return;
+    var st=STATUS[s.status]||STATUS.concept;
+    Array.prototype.forEach.call(g.querySelectorAll('.zf'),function(el){el.style.fill='var('+st.v+')';el.setAttribute('fill-opacity','.18');});
+    Array.prototype.forEach.call(g.querySelectorAll('.zs'),function(el){el.style.stroke='var('+st.v+')';el.setAttribute('stroke-opacity','.8');});
+    var b=g.querySelector('.zbadge');if(b)b.style.fill='var('+st.v+')';
+  });
+}
+
+/* ============ 视图路由 ============ */
+var cur='car';
+var TITLES={
+  car:['整车台账','十二个子系统，从构思到车检验证'],
+  three:['3D 车模','拖动旋转 · 滚轮缩放 · 点击部件看台账'],
+  sim:['虚拟模拟','改参数 → 跑一圈 → 按官方公式算分'],
+  tasks:['任务看板','周会上定的每一件事'],
+  issues:['问题清单','车间里发现的问题当场记'],
+  decisions:['决策日志','定了什么、为什么定'],
+  milestones:['节点日历','官方节点与内部决策点']
+};
+var filtOwner='',filtSys='',issuesShowClosed=false;
+
+function memberOpts(sel){var o='<option value="">未分配</option>';db.members.names.forEach(function(n){o+='<option value="'+esc(n)+'"'+(n===sel?' selected':'')+'>'+esc(n)+'</option>';});return o;}
+function sysOpts(sel){var o='<option value="">全队</option>';db.subsystems.forEach(function(s){o+='<option value="'+s.sid+'"'+(s.sid===sel?' selected':'')+'>'+esc(s.name)+'</option>';});return o;}
+
+function kpiData(){
+  var sum=0;db.subsystems.forEach(function(s){sum+=(STATUS[s.status]||STATUS.concept).w;});
+  var comp=Math.round(sum/db.subsystems.length);
+  var mT=0,mA=0;db.subsystems.forEach(function(s){if(s.massT)mT+=s.massT;if(s.massA)mA+=s.massA;});
+  var km=0;db.tests.forEach(function(t){km+=(parseFloat(t.km)||0);});
+  var near=null;db.milestones.forEach(function(m){var d=daysUntil(m.date);if(d!=null&&d>=0&&(!near||d<near.d))near={d:d,m:m};});
+  return {comp:comp,mT:mT,mA:mA,km:km,near:near};
+}
+
+function renderCar(){
+  var k=kpiData();
+  var openI={};db.issues.forEach(function(i){if(i.status==='open'&&i.link)openI[i.link]=(openI[i.link]||0)+1;});
+  var legend='';Object.keys(STATUS).forEach(function(key){var c=db.subsystems.filter(function(s){return s.status===key;}).length;
+    legend+='<span class="lg"><span class="dot" style="background:var('+STATUS[key].v+')"></span>'+STATUS[key].label+' <span class="num">'+c+'</span></span>';});
+  var strip='<div class="stagestrip">'+Object.keys(STATUS).map(function(key,i){
+    var c=db.subsystems.filter(function(s){return s.status===key;}).length;
+    return (i?'<span class="sarrow">→</span>':'')+'<span class="ss"><i style="background:var('+STATUS[key].v+')"></i>'+STATUS[key].label+' <b>'+c+'</b></span>';
+  }).join('')+'</div>';
+  var cards='';db.subsystems.forEach(function(s){
+    var np=(s.parts||[]).length,bs=bomSum(s);
+    cards+='<button class="syscard" data-open-sys="'+s.sid+'">'
+    +'<span class="sys-top"><b>'+esc(s.name)+'</b>'+stPill(s.status)+'</span>'
+    +'<span class="sys-meta">'+esc(ownerName(s.owner))+' · 目标 '+s.massT+' kg'+(s.massA?' · 实测 '+s.massA+' kg':'')+(np?' · 零件 '+np+' 项'+(bs?'（¥'+Math.round(bs)+'）':''):'')+'</span>'
+    +(openI[s.sid]?'<span class="issuecount">'+openI[s.sid]+' 个未解决问题</span>':'')
+    +(s.note?'<span class="sys-note">'+esc(s.note)+'</span>':'')
+    +'</button>';});
+  var testRows='';db.tests.slice().sort(function(a,b){return a.date<b.date?1:-1;}).forEach(function(t){
+    testRows+='<tr><td class="mono">'+fmtD(t.date)+'</td><td class="num">'+(parseFloat(t.km)||0)+' km</td><td>'+esc(t.driver||'—')+'</td><td>'+esc(t.note||'')+'</td><td style="text-align:right"><button class="btn-ghost btn" data-open-test="'+t.id+'" style="min-height:24px;padding:2px 8px">编辑</button></td></tr>';});
+  var testSec = testRows
+    ? '<table class="tbl"><tr><th>日期</th><th>里程</th><th>车手</th><th>记录</th><th></th></tr>'+testRows+'</table>'
+    : '<div class="empty"><b>还没有测试记录</b><span>第一次着车、每一次跑动都记一行——里程和故障数据是一年最有价值的家底</span></div>';
+
+  $('#view').innerHTML=
+   '<section class="kpis" data-od-id="kpis">'
+   +'<div class="stat"><div class="lbl">整车完成度（加权）</div><div class="val">'+k.comp+'%</div><div class="ctx">12 个子系统按 构思→验证 六阶段折算</div></div>'
+   +'<div class="stat"><div class="lbl">质量台账</div><div class="val">'+k.mA+' / '+k.mT+' kg</div><div class="ctx">实测 / 目标 · 整车目标 225 kg 含车手</div></div>'
+   +'<div class="stat"><div class="lbl">累计测试里程</div><div class="val">'+k.km+' km</div><div class="ctx">'+db.tests.length+' 次记录 · 可靠性是测出来的</div></div>'
+   +'<div class="stat"><div class="lbl">最近节点</div><div class="val">'+(k.near?k.near.d+' 天':'—')+'</div><div class="ctx">'+(k.near?esc(k.near.m.title):'节点日历里还没有未来的节点')+'</div></div>'
+   +'</section>'
+   +'<section class="card" data-od-id="car-map"><div class="map-head"><h2>整车视图</h2><span class="tip">颜色 = 所处阶段，点击部件看台账；3D 车模在左侧导航</span></div>'+CAR_SVG+'<div class="legend">'+legend+'</div></section>'
+   +'<section data-od-id="pipeline">'+strip+'</section>'
+   +'<section data-od-id="subsystem-grid"><div class="toolbar"><h2>子系统台账</h2><span class="sp"></span><button class="btn" data-open-test="">'+plusSvg()+' 记一次测试</button></div><div class="sysgrid">'+cards+'</div></section>'
+   +'<section data-od-id="testlog"><h2>测试记录</h2>'+testSec+'</section>';
+  paintZones();
+}
+
+function taskCard(t){
+  var d=daysUntil(t.due);
+  var dueHtml = t.due ? '<span'+(d!=null&&d<0&&t.status!=='done'?' class="overdue"':'')+'>截止 '+fmtD(t.due)+(d!=null&&d<0&&t.status!=='done'?'（已过 '+(-d)+' 天）':d!=null&&d>=0&&d<=7?'（还有 '+d+' 天）':'')+'</span>' : '';
+  return '<div class="trow"><button class="tcard" data-open-task="'+t.id+'">'
+  +'<span class="t"><span class="priodot" style="background:var('+PRIO[t.prio].v+')" aria-hidden="true"></span>'+esc(t.title)+'</span>'
+  +'<span class="m">'+dueHtml+'<span>'+esc(ownerName(t.owner))+'</span>'+(t.link?'<span class="tag">'+esc(sysName(t.link))+'</span>':'')+'</span>'
+  +'</button>'+(t.status!=='done'?'<button class="adv" data-adv="'+t.id+'" aria-label="推进到下一状态" title="推进到下一状态"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>':'')+'</div>';
+}
+
+function renderTasks(){
+  var cols={todo:'',doing:'',done:''};
+  db.tasks.forEach(function(t){
+    if(filtOwner&&t.owner!==filtOwner)return;
+    if(filtSys&&t.link!==filtSys)return;
+    cols[t.status]+=taskCard(t);
+  });
+  var emptyFor=function(st){
+    return cols[st]?'':'<div class="empty" style="padding:18px 12px"><span>'+(st==='todo'?'这一栏还没有任务——周会上定的事加进来':'')+'</span></div>';
+  };
+  $('#view').innerHTML='<div class="toolbar" data-od-id="task-filters">'
+   +'<label style="margin:0 0 0 2px">按成员</label><select id="fOwner"><option value="">全部</option>'+db.members.names.map(function(n){return '<option value="'+esc(n)+'"'+(n===filtOwner?' selected':'')+'>'+esc(n)+'</option>';}).join('')+'</select>'
+   +'<label style="margin:0 0 0 12px">按子系统</label><select id="fSys">'+sysOpts(filtSys)+'</select>'
+   +'<span class="sp"></span><button class="btn btn-primary" data-open-task="">'+plusSvg()+' 新增任务</button></div>'
+   +'<div class="kwrap" data-od-id="kanban">'
+   +'<div class="kcol"><h3>待办</h3>'+cols.todo+emptyFor('todo')+'</div>'
+   +'<div class="kcol"><h3>进行中</h3>'+cols.doing+emptyFor('doing')+'</div>'
+   +'<div class="kcol"><h3>已完成</h3>'+cols.done+emptyFor('done')+'</div>'
+   +'</div>';
+  $('#fOwner').addEventListener('change',function(e){filtOwner=e.target.value;renderTasks();});
+  $('#fSys').addEventListener('change',function(e){filtSys=e.target.value;renderTasks();});
+}
+
+function sevChip(s){return '<span class="pill" style="color:var('+SEV[s].v+');background:color-mix(in srgb,var('+SEV[s].v+') 15%,transparent)">'+SEV[s].label+'</span>';}
+
+function renderIssues(){
+  var showClosed=issuesShowClosed;
+  var open='',closed='';
+  db.issues.slice().sort(function(a,b){return (a.sev==='block'?0:1)-(b.sev==='block'?0:1)||(a.found<b.found?1:-1);}).forEach(function(i){
+    var row='<div class="lrow'+(i.status==='closed'?' closed':'')+'">'
+    +'<button class="grow" data-open-issue="'+i.id+'" style="all:unset;cursor:pointer;flex:1;min-width:0;display:block">'
+    +'<span class="t">'+sevChip(i.sev)+' &nbsp;'+esc(i.title)+'</span>'
+    +'<span class="d">'+fmtD(i.found)+(i.link?' · '+esc(sysName(i.link)):'')+' · '+esc(ownerName(i.owner))+(i.note?' · '+esc(i.note):'')+'</span>'
+    +'</button>'
+    +'<button class="btn" data-toggle-issue="'+i.id+'" style="min-height:26px;padding:3px 10px;font-size:12px">'+(i.status==='open'?'标记解决':'重新打开')+'</button>'
+    +'</div>';
+    if(i.status==='closed')closed+=row;else open+=row;
+  });
+  $('#view').innerHTML='<div class="toolbar"><h2 style="margin:0">'+(showClosed?'全部问题（含已解决）':'未解决问题')+'</h2><span class="sp"></span>'
+   +'<button class="btn" data-toggle-closed>'+(showClosed?'只看未解决':'显示已解决')+'</button>'
+   +'<button class="btn btn-primary" data-open-issue="">'+plusSvg()+' 新问题</button></div>'
+   +'<div class="rowlist" data-od-id="issue-list">'
+   +(open||'<div class="empty"><b>暂无未解决问题</b><span>试车时发现异响、渗漏、装不上、车检风险——当场记进来，别靠脑子记</span></div>')
+   +(showClosed&&closed?'<h2 style="margin-top:16px">已解决</h2>'+closed:'')
+   +'</div>';
+}
+
+function renderDecisions(){
+  var rows='';db.decisions.slice().sort(function(a,b){return a.date<b.date?1:-1;}).forEach(function(d){
+    rows+='<div class="lrow"><button class="grow" data-open-decision="'+d.id+'" style="all:unset;cursor:pointer;flex:1;min-width:0;display:block">'
+    +'<span class="t mono" style="font-size:12px;color:var(--faint)">'+fmtD(d.date)+'</span>'
+    +'<span class="t" style="display:block">'+esc(d.title)+'</span>'
+    +'<span class="d">结论：'+esc(d.choice)+(d.link?' · '+esc(sysName(d.link)):'')+'</span>'
+    +(d.reason?'<span class="d">理由：'+esc(d.reason)+'</span>':'')
+    +(d.alt?'<span class="d faint">当时放弃的备选：'+esc(d.alt)+'</span>':'')
+    +'</button></div>';
+  });
+  $('#view').innerHTML='<div class="toolbar"><h2 style="margin:0">已记录 '+db.decisions.length+' 条</h2><span class="sp"></span><button class="btn btn-primary" data-open-decision="">'+plusSvg()+' 新决策</button></div>'
+   +'<div class="rowlist" data-od-id="decision-list">'
+   +(rows||'<div class="empty"><b>还没有决策记录</b><span>每次讨论定下来的事记一条：定了什么、为什么、放弃了什么——防止第二个人重新吵一遍</span></div>')
+   +'</div>';
+}
+
+function renderMilestones(){
+  var rows='';db.milestones.slice().sort(function(a,b){return a.date<b.date?-1:1;}).forEach(function(m){
+    var d=daysUntil(m.date);var chip='';
+    if(d!=null){ if(d<0)chip='<span class="dayschip d-past">已过 '+(-d)+' 天</span>';
+      else if(d===0)chip='<span class="dayschip d-soon">就在今天</span>';
+      else if(d<=7)chip='<span class="dayschip d-soon">还有 '+d+' 天</span>';
+      else if(d<=30)chip='<span class="dayschip d-near">还有 '+d+' 天</span>';
+      else chip='<span class="dayschip d-far">还有 '+d+' 天</span>'; }
+    rows+='<div class="lrow'+(d!=null&&d<0?' past':'')+'"><button class="grow" data-open-ms="'+m.id+'" style="all:unset;cursor:pointer;flex:1;min-width:0;display:block">'
+    +'<span class="t mono" style="font-size:12.5px">'+fmtD(m.date)+'</span>'
+    +'<span class="t" style="display:block">'+esc(m.title)+' <span class="tag">'+(m.type==='official'?'官方':'内部')+'</span></span>'
+    +(m.note?'<span class="d">'+esc(m.note)+'</span>':'')
+    +'</button>'+chip+'</div>';
+  });
+  $('#view').innerHTML='<div class="toolbar"><h2 style="margin:0">官方节点按 2026 年节奏推测，以赛事公告为准</h2><span class="sp"></span><button class="btn btn-primary" data-open-ms="">'+plusSvg()+' 新节点</button></div>'
+   +'<div class="rowlist" data-od-id="milestone-list">'
+   +(rows||'<div class="empty"><b>日历是空的</b><span>把报名、保险、文件截止都放进来——规则文件迟交每天扣 10 分，超 7 天退赛</span></div>')
+   +'</div>';
+}
+
+/* ==================================================================
+ * 3D 车模
+ * ================================================================== */
+var V3D={built:false,yaw:0.9,pitch:0.28,dist:6.6,explode:0,mode:'stage',wire:false,auto:true,
+         hidden:{},hover:null,faces:[],screen:[],raf:0,drag:false,lx:0,ly:0,animT:-1};
+var V3=CAR3D.build();
+V3D.faces=V3.faces;
+
+function v3Canvas(){return $('#v3canvas');}
+function v3Color(sid){
+  if(V3D.mode==='stage'){
+    var s=db.subsystems.find(function(x){return x.sid===sid;});
+    return (STATUS[(s&&s.status)||'concept']||STATUS.concept).hex;
+  }
+  return SYSCOL[sid]||'#9aa4b2';
+}
+function hex2rgb(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];}
+
+function v3Project(p,off,W,H){
+  var x=p[0]+off[0],y=p[1]+off[1],z=p[2]+off[2];
+  y-=0.45;
+  var cy=Math.cos(V3D.yaw),sy=Math.sin(V3D.yaw);
+  var x1=x*cy-z*sy,z1=x*sy+z*cy;
+  var cp=Math.cos(V3D.pitch),sp=Math.sin(V3D.pitch);
+  var y2=y*cp-z1*sp,z2=y*sp+z1*cp;
+  var d=V3D.dist-z2;
+  if(d<0.2)return null;
+  var f=H*1.15;
+  return [W/2+f*x1/d,H*0.55-f*y2/d,d];
+}
+function faceNormal(pts){
+  var ax=pts[1][0]-pts[0][0],ay=pts[1][1]-pts[0][1],az=pts[1][2]-pts[0][2];
+  var bx=pts[2][0]-pts[0][0],by=pts[2][1]-pts[0][1],bz=pts[2][2]-pts[0][2];
+  var nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;
+  var l=Math.hypot(nx,ny,nz)||1;
+  return [nx/l,ny/l,nz/l];
+}
+function v3Draw(){
+  var cv=v3Canvas();if(!cv)return;
+  var W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+  var ctx=cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  // 地面阴影
+  var sh=[];for(var i=0;i<16;i++){var th=i/16*2*Math.PI;var pr=v3Project([Math.cos(th)*1.15,0.005,Math.sin(th)*1.15],[0,0,0],W,H);if(pr)sh.push(pr);}
+  if(sh.length>2){ctx.beginPath();ctx.moveTo(sh[0][0],sh[0][1]);for(i=1;i<sh.length;i++)ctx.lineTo(sh[i][0],sh[i][1]);ctx.closePath();ctx.fillStyle='rgba(0,0,0,.30)';ctx.fill();}
+  var L1=[0.48,0.8,0.36],L2=[-0.55,0.25,-0.75];
+  var drawList=[];
+  var i,f;
+  for(i=0;i<V3D.faces.length;i++){
+    f=V3D.faces[i];
+    if(V3D.hidden[f.sid])continue;
+    var ex=f.dir?([f.dir[0]*V3D.explode,f.dir[1]*V3D.explode,f.dir[2]*V3D.explode]):[0,0,0];
+    var pts=[],ok=true,dsum=0;
+    for(var j=0;j<f.p.length;j++){
+      var pr=v3Project(f.p[j],ex,W,H);
+      if(!pr){ok=false;break;}
+      pts.push(pr);dsum+=pr[2];
+    }
+    if(!ok)continue;
+    drawList.push({f:f,pts:pts,d:dsum/f.p.length});
+  }
+  drawList.sort(function(a,b){return b.d-a.d;});
+  V3D.screen=[];
+  for(i=0;i<drawList.length;i++){
+    var it=drawList[i];f=it.f;
+    var n=faceNormal(f.p);
+    var d1=Math.abs(n[0]*L1[0]+n[1]*L1[1]+n[2]*L1[2]);
+    var d2=Math.abs(n[0]*L2[0]+n[1]*L2[1]+n[2]*L2[2]);
+    var shade=0.40+0.46*d1+0.14*d2;
+    var rgb=hex2rgb(v3Color(f.sid));
+    var hv=(V3D.hover===f.sid);
+    var r=Math.min(255,rgb[0]*shade+(hv?60:0)),g=Math.min(255,rgb[1]*shade+(hv?60:0)),b2=Math.min(255,rgb[2]*shade+(hv?60:0));
+    ctx.beginPath();
+    ctx.moveTo(it.pts[0][0],it.pts[0][1]);
+    for(var k=1;k<it.pts.length;k++)ctx.lineTo(it.pts[k][0],it.pts[k][1]);
+    ctx.closePath();
+    if(f.a!=null&&f.a<1)ctx.globalAlpha=f.a;
+    if(V3D.wire){ctx.strokeStyle=hv?'#7170ff':'rgba('+Math.round(r)+','+Math.round(g)+','+Math.round(b2)+',.9)';ctx.lineWidth=0.8;ctx.stroke();}
+    else{
+      ctx.fillStyle='rgb('+Math.round(r)+','+Math.round(g)+','+Math.round(b2)+')';
+      ctx.fill();
+      ctx.strokeStyle=hv?'#7170ff':'rgba(0,0,0,.30)';
+      ctx.lineWidth=0.6;ctx.stroke();
+    }
+    if(f.a!=null&&f.a<1)ctx.globalAlpha=1;
+    var poly={x:[],y:[],sid:f.sid};
+    for(k=0;k<it.pts.length;k++){poly.x.push(it.pts[k][0]);poly.y.push(it.pts[k][1]);}
+    V3D.screen.push(poly);
+  }
+}
+function v3Loop(){
+  if(cur!=='three'){V3D.raf=0;return;}
+  if(V3D.auto&&!V3D.drag)V3D.yaw+=0.004;
+  v3Draw();
+  V3D.raf=requestAnimationFrame(v3Loop);
+}
+function renderThree(){
+  var chips='';db.subsystems.forEach(function(s){
+    var col=V3D.mode==='stage'?((STATUS[s.status]||STATUS.concept).hex):SYSCOL[s.sid];
+    chips+='<div class="visrow'+(V3D.hidden[s.sid]?' off':'')+'" data-sid="'+s.sid+'">'
+    +'<span class="dot" style="background:'+col+'"></span>'
+    +'<button class="nm" data-open-sys="'+s.sid+'" style="all:unset;cursor:pointer">'+esc(s.name)+'</button>'
+    +'<button class="btn-ghost btn" data-vis="'+s.sid+'" style="min-height:22px;padding:1px 7px;font-size:11px" aria-label="显示或隐藏 '+esc(s.name)+'">'+(V3D.hidden[s.sid]?'显示':'隐藏')+'</button>'
+    +'</div>';});
+  $('#view').innerHTML=
+   '<div class="v3wrap" data-od-id="car3d">'
+   +'<canvas id="v3canvas" aria-label="一号车三维模型：拖动旋转，滚轮缩放，点击部件打开台账"></canvas>'
+   +'<div class="v3bar">'
+   +'<span class="lbl">着色</span><select id="v3mode"><option value="stage"'+(V3D.mode==='stage'?' selected':'')+'>按台账阶段</option><option value="sys"'+(V3D.mode==='sys'?' selected':'')+'>按子系统</option></select>'
+   +'<span class="lbl" style="margin-left:8px">爆炸视图</span><input type="range" id="v3explode" min="0" max="1" step="0.02" value="'+V3D.explode+'" aria-label="爆炸视图程度">'
+   +'<button class="btn'+(V3D.wire?' on':'')+'" id="v3wire">'+(V3D.wire?'实体':'线框')+'</button>'
+   +'<button class="btn'+(V3D.auto?' on':'')+'" id="v3auto">自动旋转</button>'
+   +'<button class="btn" id="v3reset">重置视角</button>'
+   +'<span class="v3hint">拖动旋转 · 滚轮缩放 · 点击部件看台账</span>'
+   +'</div></div>'
+   +'<div class="visgrid" data-od-id="vis-grid">'+chips+'</div>';
+  var cv=v3Canvas();
+  cv.addEventListener('pointerdown',function(e){V3D.drag=true;V3D.auto=false;V3D.lx=e.clientX;V3D.ly=e.clientY;cv.classList.add('drag');cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener('pointermove',function(e){
+    if(V3D.drag){V3D.yaw+=(e.clientX-V3D.lx)*0.008;V3D.pitch=Math.max(-0.1,Math.min(1.25,V3D.pitch+(e.clientY-V3D.ly)*0.005));V3D.lx=e.clientX;V3D.ly=e.clientY;}
+    else{var hv=v3Pick(e.offsetX,e.offsetY);if(hv!==V3D.hover){V3D.hover=hv;v3Draw();}}
+  });
+  cv.addEventListener('pointerup',function(e){V3D.drag=false;cv.classList.remove('drag');});
+  cv.addEventListener('pointerleave',function(){V3D.drag=false;cv.classList.remove('drag');if(V3D.hover!=null){V3D.hover=null;v3Draw();}});
+  cv.addEventListener('wheel',function(e){e.preventDefault();V3D.dist=Math.max(2.6,Math.min(14,V3D.dist*(1+e.deltaY*0.001)));v3Draw();},{passive:false});
+  cv.addEventListener('click',function(e){var sid=v3Pick(e.offsetX,e.offsetY);if(sid)sysModal(sid);});
+  $('#v3mode').addEventListener('change',function(e){V3D.mode=e.target.value;renderThree();});
+  $('#v3explode').addEventListener('input',function(e){V3D.explode=parseFloat(e.target.value);v3Draw();});
+  $('#v3wire').addEventListener('click',function(){V3D.wire=!V3D.wire;renderThree();});
+  $('#v3auto').addEventListener('click',function(){V3D.auto=!V3D.auto;renderThree();});
+  $('#v3reset').addEventListener('click',function(){V3D.yaw=0.9;V3D.pitch=0.28;V3D.dist=6.6;V3D.explode=0;V3D.hidden={};V3D.hover=null;renderThree();});
+  if(!V3D.raf)V3D.raf=requestAnimationFrame(v3Loop);
+  else v3Draw();
+}
+function v3Pick(mx,my){
+  var scr=V3D.screen;
+  for(var i=scr.length-1;i>=0;i--){
+    var p=scr[i],inside=false,x=mx,y=my;
+    for(var j=0,k=p.x.length-1;j<p.x.length;k=j++){
+      if(((p.y[j]>y)!==(p.y[k]>y))&&(x<(p.x[k]-p.x[j])*(y-p.y[j])/(p.y[k]-p.y[j])+p.x[j]))inside=!inside;
+    }
+    if(inside)return p.sid;
+  }
+  return null;
+}
+
+/* ==================================================================
+ * 虚拟模拟
+ * ================================================================== */
+var SIM={ev:'accel',speed:2,playing:false,t:0,raf:0,run:null,deb:0};
+
+function simP(){if(!db.sim)db.sim={params:null,updated:0};if(!db.sim.params)db.sim.params=Object.assign({},FSC_SIM.DEFAULTS);return db.sim.params;}
+function simRun(){return SIM.run||(SIM.run=FSC_SIM.evaluate(simP()));}
+function simRerun(){
+  SIM.run=FSC_SIM.evaluate(simP());
+  SIM.t=0;SIM.playing=false;
+  simDraw();
+  renderSimResults();
+}
+function simChanged(){
+  db.sim.updated=Date.now();save(true);
+  clearTimeout(SIM.deb);SIM.deb=setTimeout(simRerun,250);
+}
+var SIM_PARAMS=[
+  ['m_car','整车质量（不含车手）','kg',150,320,5],
+  ['m_driver','车手质量','kg',55,95,1],
+  ['P_wheel','轮上功率','kW',25,70,0.5],
+  ['mu_eff','有效附着系数','—',0.9,1.8,0.01],
+  ['CdA','迎风阻力面积','m²',0.5,1.5,0.01],
+  ['Crr','滚阻系数','—',0.008,0.03,0.001],
+  ['n_gears','挡位数','—',4,6,1],
+  ['shift_time','换挡动力中断','s',0.10,0.60,0.01],
+  ['fd_mult','末传动比缩放','—',0.80,1.35,0.01],
+  ['eta_eng','发动机热效率','—',0.20,0.33,0.005],
+  ['idle_factor','燃油开销系数','—',1.05,1.60,0.01]
+];
+function renderSim(){
+  var p=simP();
+  var sliders='';
+  SIM_PARAMS.forEach(function(pp){
+    var key=pp[0],val=p[key];
+    var shown=(key==='P_wheel')?Math.round(val/100)/10:val;
+    sliders+='<div class="param"><div class="prow"><span>'+pp[1]+(key==='mu_eff'||key==='Crr'?'（估）':'')+'</span><span class="pval">'+shown+' '+pp[2]+'</span></div>'
+    +'<input type="range" data-simkey="'+key+'" min="'+pp[3]+'" max="'+pp[4]+'" step="'+pp[5]+'" value="'+shown+'" aria-label="'+pp[1]+'"></div>';
+  });
+  $('#view').innerHTML=
+   '<div class="evtabs" style="margin-bottom:14px" data-od-id="sim-events">'
+   +'<button class="btn'+(SIM.ev==='accel'?' on':'')+'" data-ev="accel">直线加速</button>'
+   +'<button class="btn'+(SIM.ev==='skid'?' on':'')+'" data-ev="skid">8字绕环</button>'
+   +'<button class="btn'+(SIM.ev==='auto'?' on':'')+'" data-ev="auto">高速避障</button>'
+   +'<button class="btn'+(SIM.ev==='endur'?' on':'')+'" data-ev="endur">耐久与效率</button>'
+   +'</div>'
+   +'<div class="simlayout">'
+   +'<div class="simpanel" data-od-id="sim-params"><h3>整车参数（改动即时重算）</h3>'+sliders
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'
+   +'<button class="btn btn-ghost" data-act="sim-reset" style="min-height:26px;font-size:12px">恢复默认</button></div>'
+   +'<p class="v3hint" style="margin-top:10px">对手阵营取 2026 年冠军量级（估计值）；公式为规则原文 D5.8 / D6.8 / D7.8 / D8.19 / D8.21。绝对分数看排序，别当成绩预测。</p>'
+   +'</div>'
+   +'<div data-od-id="sim-stage"><div class="simpanel" style="padding:0;overflow:hidden">'
+   +'<canvas id="simCanvas" aria-label="赛道动画：车辆按仿真结果行驶"></canvas>'
+   +'<div class="simread">'
+   +'<span>用时 <b id="simT">—</b></span><span>车速 <b id="simV">—</b></span>'
+   +'<span style="flex:1"></span>'
+   +'<button class="btn" id="simPlay">播放动画</button>'
+   +'<select id="simSpeed" aria-label="播放速度"><option value="1">×1</option><option value="2" selected>×2</option><option value="4">×4</option><option value="8">×8</option></select>'
+   +'</div></div>'
+   +'<div class="simpanel" style="margin-top:16px" data-od-id="sim-results"><h3>结果（官方公式计分）</h3><div id="simResults"></div></div>'
+   +'<div class="simpanel" style="margin-top:16px" data-od-id="sim-sens"><h3>敏感性：每项投入值多少分（对当前参数）</h3><div id="simSens"></div></div>'
+   +'</div></div>';
+  $all('input[data-simkey]').forEach(function(r){
+    r.addEventListener('input',function(){
+      var key=r.dataset.simkey,v=parseFloat(r.value);
+      if(key==='P_wheel')v=v*1000;
+      simP()[key]=v;
+      var lbl=r.parentElement.querySelector('.pval');
+      var unit=lbl.textContent.split(' ')[1];
+      lbl.textContent=r.value+' '+unit;
+      simChanged();
+    });
+  });
+  $all('[data-ev]').forEach(function(b){
+    b.addEventListener('click',function(){SIM.ev=b.dataset.ev;SIM.t=0;SIM.playing=false;renderSim();});
+  });
+  $('#simPlay').addEventListener('click',function(){SIM.t=0;SIM.playing=true;simAnim();});
+  $('#simSpeed').addEventListener('change',function(e){SIM.speed=parseFloat(e.target.value);});
+  var rb=$('[data-act=sim-reset]');
+  if(rb)rb.addEventListener('click',function(){db.sim.params=Object.assign({},FSC_SIM.DEFAULTS);db.sim.updated=Date.now();save();renderSim();});
+  simRun(); // 确保已有结果
+  renderSimResults();
+  simDraw();
+}
+function renderSimResults(){
+  var el=$('#simResults');if(!el)return;
+  var r=simRun(),s=r.scores,t=r.times;
+  var base=FSC_SIM.evaluate(Object.assign({},FSC_SIM.DEFAULTS));
+  function dHtml(a,b){
+    var d=a-b;if(Math.abs(d)<0.05)return '';
+    return ' <span class="'+(d>0?'delta-up':'delta-dn')+'">('+(d>0?'+':'')+d.toFixed(1)+' vs 默认)</span>';
+  }
+  var h='<table class="restbl">';
+  if(SIM.ev==='accel'){
+    h+='<tr class="head"><td>75 m 计时段</td><td>得分（满分 75）</td></tr>'
+    +'<tr><td>用时 '+t.accel.toFixed(2)+' s'+dHtml(t.accel,base.times.accel)+'</td><td>'+s.accel.toFixed(1)+dHtml(s.accel,base.scores.accel)+'</td></tr>'
+    +'<tr><td>冲线车速 '+(t.accelExit*3.6).toFixed(0)+' km/h</td><td>换挡 '+t.shifts+' 次</td></tr>';
+  }else if(SIM.ev==='skid'){
+    h+='<tr class="head"><td>8字单圈（最好平均口径）</td><td>得分（满分 50）</td></tr>'
+    +'<tr><td>用时 '+t.skid.t.toFixed(2)+' s'+dHtml(t.skid.t,base.times.skid.t)+'</td><td>'+s.skid.toFixed(1)+dHtml(s.skid,base.scores.skid)+'</td></tr>'
+    +'<tr><td>侧向加速度 '+(t.skid.v*t.skid.v/t.skid.r/9.81).toFixed(2)+' g</td><td>弯心车速 '+(t.skid.v*3.6).toFixed(0)+' km/h</td></tr>';
+  }else if(SIM.ev==='auto'){
+    h+='<tr class="head"><td>锯齿等效一圈（'+Math.round(t.autoLen)+' m）</td><td>得分（满分 150）</td></tr>'
+    +'<tr><td>用时 '+t.autoT.toFixed(2)+' s'+dHtml(t.autoT,base.times.autoT)+'</td><td>'+s.auto.toFixed(1)+dHtml(s.auto,base.scores.auto)+'</td></tr>';
+  }else{
+    var k=simP().lhv*simP().rho_fuel/(42.7*753);
+    var l100=t.fuelL*k/FSC_SIM.FIELD.dist_km*100;
+    h+='<tr class="head"><td>耐久 22 km（锯齿等效 15 圈）</td><td>得分</td></tr>'
+    +'<tr><td>圈速 '+t.endurT.toFixed(1)+' s · 总时 '+(t.endurTotal/60).toFixed(1)+' 分钟'+dHtml(t.endurTotal,base.times.endurTotal)+'</td><td>耐久 '+s.endur.toFixed(1)+'（满分 300）'+dHtml(s.endur,base.scores.endur)+'</td></tr>'
+    +'<tr><td>油耗 '+t.fuelL.toFixed(2)+' L · 折算 '+l100.toFixed(1)+' L/100km（0 分线 26）</td><td>效率 '+s.eff.toFixed(1)+'（满分 100）'+dHtml(s.eff,base.scores.eff)+'</td></tr>'
+    +'<tr><td colspan="2" class="faint" style="font-size:12px">效率门：耐久完赛才计分；用时超最快车 1.333 倍记 0 分</td></tr>';
+  }
+  h+='<tr class="head"><td>动态合计（完赛口径 / 期望口径）</td><td></td></tr>'
+  +'<tr><td>'+s.totalIf.toFixed(1)+' / '+s.totalExp.toFixed(1)+' 分</td><td>'+dHtml(s.totalIf,base.scores.totalIf)+'</td></tr>';
+  h+='</table>';
+  el.innerHTML=h;
+  var se=$('#simSens');
+  if(se){
+    var rows=FSC_SIM.sensitivity(simP());
+    var mx=1;rows.forEach(function(x){mx=Math.max(mx,Math.abs(x[1]));});
+    var sh='';
+    rows.forEach(function(x){
+      var w=Math.max(2,Math.abs(x[1])/mx*100);
+      sh+='<div style="display:grid;grid-template-columns:minmax(150px,44%) 1fr;align-items:center;gap:8px;margin-bottom:5px">'
+      +'<span class="v3hint" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(x[0])+'</span>'
+      +'<div style="display:flex;align-items:center;gap:7px"><div style="flex:1;height:9px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden"><div style="width:'+w+'%;height:100%;background:'+(x[1]<0?'var(--danger)':'var(--ok)')+'"></div></div>'
+      +'<span class="num" style="min-width:44px;text-align:right">'+(x[1]>=0?'+':'')+x[1].toFixed(1)+'</span></div></div>';
+    });
+    se.innerHTML=sh;
+  }
+}
+function simDraw(){
+  var cv=$('#simCanvas');if(!cv)return;
+  var W=cv.clientWidth,H=380,dpr=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+  var ctx=cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  var r=simRun(),t=r.times;
+  var animT=SIM.playing?SIM.t:(SIM.ev==='accel'?t.accel:(SIM.ev==='skid'?t.skid.t:(SIM.ev==='auto'?t.autoT:t.endurT)));
+  function car(x,y,ang,col){
+    ctx.save();ctx.translate(x,y);ctx.rotate(ang);
+    ctx.fillStyle=col||'#7170ff';
+    ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(-5,4.4);ctx.lineTo(-5,-4.4);ctx.closePath();ctx.fill();
+    ctx.restore();
+  }
+  if(SIM.ev==='accel'){
+    var y0=H*0.45,x0=40,x1=W-40,sc=(x1-x0)/75;
+    ctx.strokeStyle='rgba(255,255,255,.25)';ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y0);ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle='rgba(255,255,255,.45)';
+    ctx.beginPath();ctx.moveTo(x0,y0-26);ctx.lineTo(x0,y0+26);ctx.moveTo(x1,y0-26);ctx.lineTo(x1,y0+26);ctx.stroke();
+    ctx.fillStyle='var(--faint)';ctx.fillStyle='#767b85';ctx.font='11px sans-serif';
+    ctx.fillText('0 m',x0-10,y0+42);ctx.fillText('75 m 计时终点',x1-76,y0+42);
+    var st=simSampleAt(t.accelSeries,Math.min(animT,t.accel));
+    car(x0+st.s*sc,y0,0);
+    // 速度-时间曲线
+    var cy=H-42,ch=64,cx=x0,cw=x1-x0;
+    ctx.strokeStyle='rgba(255,255,255,.15)';ctx.strokeRect(cx,cy,cw,ch);
+    ctx.strokeStyle='#7170ff';ctx.beginPath();
+    t.accelSeries.forEach(function(q,i){
+      var px=cx+(q[2]/75)*cw,py=cy+ch-(q[1]/t.accelExit)*ch*0.95;
+      if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+    });
+    ctx.stroke();
+    ctx.fillStyle='#767b85';ctx.fillText('速度曲线（0 → '+(t.accelExit*3.6).toFixed(0)+' km/h）',cx,cy-6);
+    setSimRead(animT,st.v);
+  }else if(SIM.ev==='skid'){
+    var cxm=W/2,cym=H/2,Rc=Math.min(W,H)*0.36;
+    ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(cxm,cym,Rc,0,2*Math.PI);ctx.stroke();
+    ctx.fillStyle='#767b85';ctx.font='11px sans-serif';
+    ctx.fillText('8字绕环 · 单圈计时口径（半径 '+t.skid.r.toFixed(2)+' m，附着极限过弯）',14,20);
+    var tt=Math.min(animT,t.skid.t);
+    var th=tt/t.skid.t*2*Math.PI;
+    car(cxm+Math.sin(th)*Rc,cym-Math.cos(th)*Rc,th,'#5ac8b0');
+    setSimRead(tt,t.skid.v);
+  }else{
+    var spec=SIM.ev==='auto'?{n:FSC_SIM.TRACKS.auto.n,L:FSC_SIM.TRACKS.auto.L,samples:t.autoSamples,len:t.autoLen,T:t.autoT}
+                              :{n:FSC_SIM.TRACKS.endur.n,L:FSC_SIM.TRACKS.endur.L,samples:t.endurSamples,len:t.endurLen,T:t.endurT};
+    var cx2=W/2,cy2=H/2,Rr=Math.min(W,H)*0.36;
+    ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(cx2,cy2,Rr,0,2*Math.PI);ctx.stroke();
+    var per=spec.len/spec.n;
+    for(var i=0;i<spec.n;i++){
+      var a0=((i*per)+spec.L)/spec.len*2*Math.PI-Math.PI/2;
+      var a1=((i+1)*per)/spec.len*2*Math.PI-Math.PI/2;
+      ctx.strokeStyle='rgba(255,255,255,.09)';ctx.lineWidth=5;
+      ctx.beginPath();ctx.arc(cx2,cy2,Rr,a0,a1);ctx.stroke();
+    }
+    ctx.fillStyle='#767b85';ctx.font='11px sans-serif';
+    var nlab=SIM.ev==='endur'?'耐久锯齿等效环道：'+spec.n+' 段直道 × '+spec.n+' 个 180° 弯（圈长 '+Math.round(spec.len)+' m）'
+      :'高速避障锯齿等效环道：'+spec.n+' 段直道（圈长 '+Math.round(spec.len)+' m）';
+    ctx.fillText(nlab,14,20);
+    var st2=simSampleAt(spec.samples,Math.min(animT,spec.T));
+    var ang=st2.s/spec.len*2*Math.PI-Math.PI/2;
+    car(cx2+Math.cos(ang)*Rr,cy2+Math.sin(ang)*Rr,ang+Math.PI/2);
+    setSimRead(animT,st2.v);
+  }
+}
+function simSampleAt(series,tt){
+  var i=0;
+  while(i<series.length-1&&series[i+1][0]<tt)i++;
+  var a=series[i],b=series[Math.min(i+1,series.length-1)];
+  if(b===a)return {t:a[0],v:a[1],s:a[2]};
+  var f=(tt-a[0])/(b[0]-a[0]||1);
+  return {t:tt,v:a[1]+(b[1]-a[1])*f,s:a[2]+(b[2]-a[2])*f};
+}
+function setSimRead(tt,v){
+  var e1=$('#simT'),e2=$('#simV');
+  if(e1)e1.textContent=tt.toFixed(2)+' s';
+  if(e2)e2.textContent=(v*3.6).toFixed(0)+' km/h';
+}
+function simAnim(){
+  if(SIM.raf)cancelAnimationFrame(SIM.raf);
+  function step(){
+    if(!SIM.playing||cur!=='sim'){SIM.raf=0;return;}
+    var T=simRun().times;
+    var total=SIM.ev==='accel'?T.accel:(SIM.ev==='skid'?T.skid.t:(SIM.ev==='auto'?T.autoT:T.endurT));
+    SIM.t+=0.033*SIM.speed;
+    if(SIM.t>=total){SIM.t=total;SIM.playing=false;$('#simPlay').textContent='重播';}
+    else $('#simPlay').textContent='播放中…';
+    simDraw();
+    if(SIM.playing)SIM.raf=requestAnimationFrame(step);else SIM.raf=0;
+  }
+  $('#simPlay').textContent='播放中…';
+  SIM.raf=requestAnimationFrame(step);
+}
+
+/* ============ 渲染总入口 ============ */
+function render(){
+  $all('.navbtn').forEach(function(b){var on=b.dataset.nav===cur;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  $('#viewTitle').textContent=TITLES[cur][0];
+  $('#viewSub').textContent=TITLES[cur][1];
+  var openN=db.issues.filter(function(i){return i.status==='open';}).length;
+  var doingN=db.tasks.filter(function(t){return t.status!=='done';}).length;
+  $('#navTasks').textContent=doingN||'';
+  $('#navIssues').textContent=openN||'';
+  $('#navMs').textContent=db.milestones.length||'';
+  if(cur==='car')renderCar();
+  else if(cur==='three')renderThree();
+  else if(cur==='sim')renderSim();
+  else if(cur==='tasks')renderTasks();
+  else if(cur==='issues')renderIssues();
+  else if(cur==='decisions')renderDecisions();
+  else renderMilestones();
+}
+
+/* ============ 弹窗 ============ */
+var modal=$('#modal'),mcard=$('#modalCard'),lastFocus=null;
+function openModal(html){
+  lastFocus=document.activeElement;
+  mcard.innerHTML=html;
+  modal.hidden=false;
+  var f=mcard.querySelector('[data-autofocus]:not(.xbtn)')||mcard.querySelector('input,select,textarea')||mcard.querySelector('button');if(f)f.focus();
+}
+function closeModal(){modal.hidden=true;mcard.innerHTML='';if(lastFocus&&lastFocus.focus)lastFocus.focus();}
+modal.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){closeModal();return;}
+  if(e.key!=='Tab')return;
+  var f=$all('#modalCard button,#modalCard input,#modalCard select,#modalCard textarea').filter(function(x){return !x.disabled;});
+  if(!f.length)return;
+  var first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+});
+function mhead(title){return '<div class="mhead"><h2 id="mTitle">'+title+'</h2><button class="xbtn" data-act="close" aria-label="关闭" data-autofocus><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>';}
+
+function bomRowHtml(p){
+  var opts=PARTST.map(function(x){return '<option'+(x===p.status?' selected':'')+'>'+x+'</option>';}).join('');
+  return '<tr class="bomrow" data-pid="'+esc(p.id)+'">'
+  +'<td><input data-f="name" type="text" value="'+esc(p.name)+'" placeholder="零件名"></td>'
+  +'<td><input data-f="spec" type="text" value="'+esc(p.spec)+'" placeholder="规格"></td>'
+  +'<td><input data-f="qty" type="number" step="0.5" value="'+esc(p.qty)+'" style="min-width:52px"></td>'
+  +'<td><input data-f="price" type="number" step="1" value="'+esc(p.price)+'" style="min-width:64px"></td>'
+  +'<td><select data-f="status">'+opts+'</select></td>'
+  +'<td><input data-f="supplier" type="text" value="'+esc(p.supplier)+'" placeholder="供应商"></td>'
+  +'<td><button class="btn btn-ghost btn-danger" data-bomdel="'+esc(p.id)+'" aria-label="删除该零件" style="min-height:24px;padding:2px 7px">×</button></td></tr>';
+}
+function sysModal(sid){
+  var s=db.subsystems.find(function(x){return x.sid===sid;});
+  var tasks=db.tasks.filter(function(t){return t.link===sid;}).map(function(t){return '<div class="it">'+TASKST[t.status]+' · '+esc(t.title)+'</div>';}).join('');
+  var issues=db.issues.filter(function(i){return i.link===sid&&i.status==='open';}).map(function(i){return '<div class="it">'+SEV[i.sev].label+' · '+esc(i.title)+'</div>';}).join('');
+  var bom=(s.parts||[]).map(bomRowHtml).join('');
+  var html=mhead(esc(s.name))
+  +'<label for="f-status">阶段</label><select id="f-status">'+Object.keys(STATUS).map(function(k){return '<option value="'+k+'"'+(k===s.status?' selected':'')+'>'+STATUS[k].label+'</option>';}).join('')+'</select>'
+  +'<label for="f-owner">负责人</label><select id="f-owner">'+memberOpts(s.owner)+'</select>'
+  +'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px"><div><label for="f-massT">目标质量 kg</label><input id="f-massT" type="number" step="0.1" value="'+(s.massT||'')+'"></div>'
+  +'<div><label for="f-massA">实测质量 kg</label><input id="f-massA" type="number" step="0.1" value="'+(s.massA||'')+'" placeholder="上秤后填"></div>'
+  +'<div><label for="f-budget">预算 元</label><input id="f-budget" type="number" value="'+(s.budget||'')+'"></div></div>'
+  +'<label for="f-next">下一步交付</label><input id="f-next" type="text" value="'+esc(s.next)+'">'
+  +'<label for="f-ifc">接口说明（与哪些系统怎么连接）</label><textarea id="f-ifc" style="min-height:44px">'+esc(s.ifc)+'</textarea>'
+  +'<label for="f-note">备注</label><textarea id="f-note">'+esc(s.note)+'</textarea>'
+  +'<div class="sublink"><h3>BOM 零件清单 <button class="btn btn-ghost" data-act="bom-add" style="min-height:22px;padding:1px 8px;font-size:11.5px">'+plusSvg()+' 添加零件</button></h3>'
+  +'<table class="tbl" id="bomtbl"><tr><th>零件</th><th>规格</th><th>数量</th><th>单价¥</th><th>状态</th><th>供应商</th><th></th></tr>'+bom+'</table>'
+  +'<div class="bomsum" id="bomsumbox"></div></div>'
+  +'<div class="mfoot"><button class="btn" data-act="add-task-in" data-sid="'+sid+'">'+plusSvg()+' 新增该系统任务</button><span style="flex:1"></span><button class="btn" data-act="close">取消</button><button class="btn btn-primary" data-act="save-sys" data-sid="'+sid+'">保存</button></div>'
+  +'<div class="sublink"><h3>关联任务</h3>'+(tasks||'<span class="it">还没有关联任务</span>')+'</div>'
+  +'<div class="sublink"><h3>未解决问题</h3>'+(issues||'<span class="it">没有未解决问题</span>')+'</div>';
+  openModal(html);
+  bomSumRefresh();
+}
+function bomSumRefresh(){
+  var el=$('#bomsumbox');if(!el)return;
+  var t=0;
+  $all('#bomtbl .bomrow').forEach(function(r){
+    t+=(parseFloat(r.querySelector('[data-f=qty]').value)||0)*(parseFloat(r.querySelector('[data-f=price]').value)||0);
+  });
+  el.innerHTML=t>0?('BOM 合计 <b>¥'+Math.round(t)+'</b>（数量 × 单价，保存后计入台账）'):'还没有零件行——把采购清单直接建在这里，谁买过什么一目了然';
+}
+function saveSys(sid){
+  var s=db.subsystems.find(function(x){return x.sid===sid;});
+  s.status=$('#f-status').value;s.owner=$('#f-owner').value;
+  s.massT=parseFloat($('#f-massT').value)||null;s.massA=parseFloat($('#f-massA').value)||null;
+  s.budget=parseFloat($('#f-budget').value)||null;s.next=$('#f-next').value;s.ifc=$('#f-ifc').value;s.note=$('#f-note').value;
+  var parts=[];
+  $all('#bomtbl .bomrow').forEach(function(r){
+    function fv(k){return r.querySelector('[data-f='+k+']').value;}
+    var name=fv('name');if(!name.trim())return;
+    parts.push({id:r.dataset.pid||uid('p'),name:name,spec:fv('spec'),qty:fv('qty'),price:fv('price'),status:fv('status'),supplier:fv('supplier')});
+  });
+  s.parts=parts;
+  s.updated=Date.now();save();closeModal();render();toast('已保存 '+s.name);
+}
+
+function taskModal(id,presetLink){
+  var t=id?db.tasks.find(function(x){return x.id===id;}):null;
+  var html=mhead(t?'编辑任务':'新增任务')
+  +'<label for="f-title">任务标题</label><input id="f-title" type="text" value="'+esc(t?t.title:'')+'" aria-describedby="f-title-err" data-autofocus><span class="errmsg" id="f-title-err" role="alert">标题不能为空</span>'
+  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="f-owner">负责人</label><select id="f-owner">'+memberOpts(t?t.owner:'')+'</select></div>'
+  +'<div><label for="f-due">截止日期</label><input id="f-due" type="date" value="'+(t?t.due:'')+'"></div>'
+  +'<div><label for="f-prio">优先级</label><select id="f-prio">'+Object.keys(PRIO).map(function(k){return '<option value="'+k+'"'+((t?t.prio:'mid')===k?' selected':'')+'>'+PRIO[k].label+'</option>';}).join('')+'</select></div>'
+  +'<div><label for="f-status">状态</label><select id="f-status">'+Object.keys(TASKST).map(function(k){return '<option value="'+k+'"'+((t?t.status:'todo')===k?' selected':'')+'>'+TASKST[k]+'</option>';}).join('')+'</select></div></div>'
+  +'<label for="f-link">所属子系统</label><select id="f-link">'+sysOpts(t?(t.link||''):(presetLink||''))+'</select>'
+  +'<label for="f-note">备注</label><textarea id="f-note">'+esc(t?t.note:'')+'</textarea>'
+  +'<div class="mfoot">'+(t?'<button class="btn btn-danger" data-act="del-task" data-id="'+t.id+'">删除</button>':'')+'<span style="flex:1"></span><button class="btn" data-act="close">取消</button><button class="btn btn-primary" data-act="save-task" data-id="'+(t?t.id:'')+'">保存</button></div>';
+  openModal(html);
+}
+function saveTask(id){
+  var title=$('#f-title').value.trim();
+  if(!title){$('#f-title').setAttribute('aria-invalid','true');$('#f-title-err').classList.add('on');$('#f-title').focus();return;}
+  var t=id?db.tasks.find(function(x){return x.id===id;}):{id:uid('t'),updated:0};
+  t.title=title;t.owner=$('#f-owner').value;t.due=$('#f-due').value;
+  t.prio=$('#f-prio').value;t.status=$('#f-status').value;t.link=$('#f-link').value;t.note=$('#f-note').value;
+  t.updated=Date.now();
+  if(!id)db.tasks.push(t);
+  save();closeModal();render();toast(id?'任务已更新':'任务已创建');
+}
+
+function issueModal(id){
+  var i=id?db.issues.find(function(x){return x.id===id;}):null;
+  var html=mhead(i?'编辑问题':'新问题')
+  +'<label for="f-title">问题</label><input id="f-title" type="text" value="'+esc(i?i.title:'')+'" aria-describedby="f-title-err" data-autofocus><span class="errmsg" id="f-title-err" role="alert">问题不能为空</span>'
+  +'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px"><div><label for="f-sev">严重度</label><select id="f-sev">'+Object.keys(SEV).map(function(k){return '<option value="'+k+'"'+((i?i.sev:'minor')===k?' selected':'')+'>'+SEV[k].label+'</option>';}).join('')+'</select></div>'
+  +'<div><label for="f-found">发现日期</label><input id="f-found" type="date" value="'+(i?i.found:todayISO())+'"></div>'
+  +'<div><label for="f-owner">跟进人</label><select id="f-owner">'+memberOpts(i?i.owner:'')+'</select></div></div>'
+  +'<label for="f-link">所属子系统</label><select id="f-link">'+sysOpts(i?(i.link||''):'')+'</select>'
+  +'<label for="f-note">详情</label><textarea id="f-note">'+esc(i?i.note:'')+'</textarea>'
+  +'<div class="mfoot">'+(i?'<button class="btn btn-danger" data-act="del-issue" data-id="'+i.id+'">删除</button>':'')+'<span style="flex:1"></span><button class="btn" data-act="close">取消</button><button class="btn btn-primary" data-act="save-issue" data-id="'+(i?i.id:'')+'">保存</button></div>';
+  openModal(html);
+}
+function saveIssue(id){
+  var title=$('#f-title').value.trim();
+  if(!title){$('#f-title').setAttribute('aria-invalid','true');$('#f-title-err').classList.add('on');$('#f-title').focus();return;}
+  var i=id?db.issues.find(function(x){return x.id===id;}):{id:uid('i'),status:'open',updated:0};
+  i.title=title;i.sev=$('#f-sev').value;i.found=$('#f-found').value;i.owner=$('#f-owner').value;i.link=$('#f-link').value;i.note=$('#f-note').value;
+  i.updated=Date.now();
+  if(!id)db.issues.push(i);
+  save();closeModal();render();toast(id?'问题已更新':'问题已记录');
+}
+
+function decisionModal(id){
+  var d=id?db.decisions.find(function(x){return x.id===id;}):null;
+  var html=mhead(d?'编辑决策':'新决策')
+  +'<label for="f-date">日期</label><input id="f-date" type="date" value="'+(d?d.date:todayISO())+'">'
+  +'<label for="f-title">议了什么事</label><input id="f-title" type="text" value="'+esc(d?d.title:'')+'" aria-describedby="f-title-err" data-autofocus><span class="errmsg" id="f-title-err" role="alert">标题不能为空</span>'
+  +'<label for="f-choice">定下来的结论</label><textarea id="f-choice">'+esc(d?d.choice:'')+'</textarea>'
+  +'<label for="f-reason">为什么这么定</label><textarea id="f-reason">'+esc(d?d.reason:'')+'</textarea>'
+  +'<label for="f-alt">当时放弃的备选</label><input id="f-alt" type="text" value="'+esc(d?d.alt:'')+'">'
+  +'<label for="f-link">关联子系统（可选）</label><select id="f-link">'+sysOpts(d?(d.link||''):'')+'</select>'
+  +'<div class="mfoot"><span style="flex:1"></span><button class="btn" data-act="close">取消</button><button class="btn btn-primary" data-act="save-decision" data-id="'+(d?d.id:'')+'">保存</button></div>';
+  openModal(html);
+}
+function saveDecision(id){
+  var title=$('#f-title').value.trim();
+  if(!title){$('#f-title').setAttribute('aria-invalid','true');$('#f-title-err').classList.add('on');$('#f-title').focus();return;}
+  var d=id?db.decisions.find(function(x){return x.id===id;}):{id:uid('d'),updated:0};
+  d.date=$('#f-date').value||todayISO();d.title=title;d.choice=$('#f-choice').value;d.reason=$('#f-reason').value;d.alt=$('#f-alt').value;d.link=$('#f-link').value;
+  d.updated=Date.now();
+  if(!id)db.decisions.push(d);
+  save();closeModal();render();toast(id?'决策已更新':'决策已记录');
+}
+
+function msModal(id){
+  var m=id?db.milestones.find(function(x){return x.id===id;}):null;
+  var html=mhead(m?'编辑节点':'新节点')
+  +'<label for="f-date">日期</label><input id="f-date" type="date" value="'+(m?m.date:todayISO())+'" data-autofocus>'
+  +'<label for="f-title">节点</label><input id="f-title" type="text" value="'+esc(m?m.title:'')+'" aria-describedby="f-title-err"><span class="errmsg" id="f-title-err" role="alert">节点名不能为空</span>'
+  +'<label for="f-type">类型</label><select id="f-type"><option value="internal"'+((m?m.type:'internal')==='internal'?' selected':'')+'>内部</option><option value="official"'+((m?m.type:'internal')==='official'?' selected':'')+'>官方</option></select>'
+  +'<label for="f-note">备注</label><textarea id="f-note">'+esc(m?m.note:'')+'</textarea>'
+  +'<div class="mfoot">'+(m?'<button class="btn btn-danger" data-act="del-ms" data-id="'+m.id+'">删除</button>':'')+'<span style="flex:1"></span><button class="btn" data-act="close">取消</button><button class="btn btn-primary" data-act="save-ms" data-id="'+(m?m.id:'')+'">保存</button></div>';
+  openModal(html);
+}
+function saveMs(id){
+  var title=$('#f-title').value.trim();
+  if(!title){$('#f-title').setAttribute('aria-invalid','true');$('#f-title-err').classList.add('on');$('#f-title').focus();return;}
+  var m=id?db.milestones.find(function(x){return x.id===id;}):{id:uid('m'),updated:0};
+  m.date=$('#f-date').value||todayISO();m.title=title;m.type=$('#f-type').value;m.note=$('#f-note').value;
+  m.updated=Date.now();
+  if(!id)db.milestones.push(m);
+  save();closeModal();render();toast(id?'节点已更新':'节点已添加');
+}
+
+function testModal(id){
+  var t=id?db.tests.find(function(x){return x.id===id;}):null;
+  var html=mhead(t?'编辑测试记录':'记一次测试')
+  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="f-date">日期</label><input id="f-date" type="date" value="'+(t?t.date:todayISO())+'" data-autofocus></div>'
+  +'<div><label for="f-km">里程 km</label><input id="f-km" type="number" step="0.1" value="'+(t?t.km:'')+'"></div></div>'
+  +'<label for="f-driver">车手</label><select id="f-driver">'+memberOpts(t?t.driver:'')+'</select>'
+  +'<label for="f-note">记录（发现了什么、改了什么）</label><textarea id="f-note">'+esc(t?t.note:'')+'</textarea>'
+  +'<div class="mfoot">'+(t?'<button class="btn btn-danger" data-act="del-test" data-id="'+t.id+'">删除</button>':'')+'<span style="flex:1"></span><button class="btn" data-act="close">取消</button><button class="btn btn-primary" data-act="save-test" data-id="'+(t?t.id:'')+'">保存</button></div>';
+  openModal(html);
+}
+function saveTest(id){
+  var t=id?db.tests.find(function(x){return x.id===id;}):{id:uid('x'),updated:0};
+  t.date=$('#f-date').value||todayISO();t.km=$('#f-km').value;t.driver=$('#f-driver').value;t.note=$('#f-note').value;
+  t.updated=Date.now();
+  if(!id)db.tests.push(t);
+  save();closeModal();render();toast(id?'测试记录已更新':'测试记录已添加');
+}
+
+function membersModal(){
+  var inputs=db.members.names.map(function(n,i){return '<label for="mem'+i+'">成员 '+(i+1)+'</label><input id="mem'+i+'" type="text" value="'+esc(n)+'">';}).join('');
+  openModal(mhead('成员名单')+'<p class="faint" style="font-size:12px;margin:4px 0 2px">把六个名字填上，任务、问题、测试的下拉里就能选到。</p>'+inputs
+  +'<div class="mfoot"><button class="btn" data-act="close">取消</button><button class="btn btn-primary" data-act="save-members">保存</button></div>');
+}
+function dataMgmtModal(){
+  openModal(mhead('数据管理')
+  +'<p style="font-size:13px;color:var(--fg2);margin:6px 0 2px">当前台账：'+db.tasks.length+' 个任务 · '+db.issues.filter(function(i){return i.status==='open';}).length+' 个未解决问题 · '+db.decisions.length+' 条决策 · '+db.milestones.length+' 个节点 · '+db.tests.length+' 次测试。</p>'
+  +'<p class="faint" style="font-size:12px;margin-top:8px">重置会覆盖这台电脑上保存的全部记录，且无法撤销。先导出数据包再操作。</p>'
+  +'<div class="mfoot"><button class="btn btn-danger" data-act="reset-blank">清空为空白台账</button><button class="btn btn-danger" data-act="reset-sample">恢复示例数据</button><button class="btn" data-act="close">取消</button></div>');
+}
+function resetDb(kind){
+  var members=db.members;
+  db=JSON.parse(JSON.stringify(SAMPLE));
+  if(kind==='blank'){
+    db.tasks=[];db.issues=[];db.decisions=[];db.milestones=[];db.tests=[];
+    db.subsystems.forEach(function(s){s.owner='';s.status='concept';s.massA=null;s.budget=null;s.note='';s.next='';s.ifc='';s.parts=[];});
+  }
+  db.members=members;db.sim={params:Object.assign({},FSC_SIM.DEFAULTS),updated:0};
+  save();closeModal();render();toast(kind==='blank'?'已清空为空白台账':'已恢复示例数据');
+}
+function delFrom(col,id){
+  db[col]=db[col].filter(function(x){return x.id!==id;});
+  save();closeModal();render();toast('已删除');
+}
+
+/* ============ 合并导入 ============ */
+function mergeDb(inc){
+  var add=0,upd=0;
+  var cols=[['subsystems','sid'],['tasks','id'],['issues','id'],['decisions','id'],['milestones','id'],['tests','id']];
+  cols.forEach(function(cfg){
+    var key=cfg[1];
+    var map={};db[cfg[0]].forEach(function(r){map[r[key]]=r;});
+    (inc[cfg[0]]||[]).forEach(function(r){
+      var c=map[r[key]];
+      if(!c){db[cfg[0]].push(r);add++;}
+      else if((r.updated||0)>(c.updated||0)){db[cfg[0]][db[cfg[0]].indexOf(c)]=r;upd++;}
+    });
+  });
+  if(inc.members&&(inc.members.updated||0)>(db.members.updated||0))db.members=inc.members;
+  if(inc.sim&&(inc.sim.updated||0)>((db.sim&&db.sim.updated)||0))db.sim=inc.sim;
+  save();render();
+  toast('导入完成：新增 '+add+' 条，更新 '+upd+' 条');
+}
+
+/* ============ 事件 ============ */
+document.addEventListener('click',function(e){
+  var nb=e.target.closest('.navbtn');
+  if(nb){cur=nb.dataset.nav;render();return;}
+  var act=e.target.closest('.side [data-act]');
+  if(act){
+    var a=act.dataset.act;
+    if(a==='export'){
+      var blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+      var url=URL.createObjectURL(blob);
+      var link=document.createElement('a');
+      link.href=url;link.download='车队工作台-数据-'+todayISO()+'.json';
+      document.body.appendChild(link);link.click();link.remove();
+      setTimeout(function(){URL.revokeObjectURL(url);},2000);
+      toast('已导出数据包——发到群里，队友在侧栏"导入数据包"即可合并');
+    }else if(a==='import'){$('#impfile').value='';$('#impfile').click();}
+    else if(a==='members')membersModal();
+    else if(a==='data-mgmt')dataMgmtModal();
+    return;
+  }
+  var sb=e.target.closest('[data-open-sys]');if(sb){sysModal(sb.dataset.openSys);return;}
+  var z=e.target.closest('.zone');if(z){sysModal(z.dataset.sid);return;}
+  var vis=e.target.closest('[data-vis]');
+  if(vis){var vsid=vis.dataset.vis;if(V3D.hidden[vsid])delete V3D.hidden[vsid];else V3D.hidden[vsid]=true;renderThree();return;}
+  var tk=e.target.closest('[data-open-task]');if(tk){taskModal(tk.dataset.openTask||'');return;}
+  var is=e.target.closest('[data-open-issue]');if(is){issueModal(is.dataset.openIssue||'');return;}
+  var dc=e.target.closest('[data-open-decision]');if(dc){decisionModal(dc.dataset.openDecision||'');return;}
+  var ms=e.target.closest('[data-open-ms]');if(ms){msModal(ms.dataset.openMs||'');return;}
+  var ts=e.target.closest('[data-open-test]');if(ts){testModal(ts.dataset.openTest||'');return;}
+  var adv=e.target.closest('[data-adv]');
+  if(adv){var t=db.tasks.find(function(x){return x.id===adv.dataset.adv;});
+    if(t){t.status=t.status==='todo'?'doing':'done';t.updated=Date.now();save();render();}return;}
+  var tg=e.target.closest('[data-toggle-issue]');
+  if(tg){var i=db.issues.find(function(x){return x.id===tg.dataset.toggleIssue;});
+    if(i){i.status=i.status==='open'?'closed':'open';i.updated=Date.now();save();render();toast(i.status==='closed'?'已标记解决':'已重新打开');}return;}
+  if(e.target.closest('[data-toggle-closed]')){issuesShowClosed=!issuesShowClosed;renderIssues();return;}
+  var bd=e.target.closest('[data-bomdel]');
+  if(bd){var row=bd.closest('tr');if(row)row.remove();bomSumRefresh();return;}
+  var mact=e.target.closest('#modalCard [data-act]');
+  if(mact){
+    var k=mact.dataset.act;
+    if(k==='close')closeModal();
+    else if(k==='save-sys')saveSys(mact.dataset.sid);
+    else if(k==='save-task')saveTask(mact.dataset.id||'');
+    else if(k==='save-issue')saveIssue(mact.dataset.id||'');
+    else if(k==='save-decision')saveDecision(mact.dataset.id||'');
+    else if(k==='save-ms')saveMs(mact.dataset.id||'');
+    else if(k==='save-test')saveTest(mact.dataset.id||'');
+    else if(k==='save-members'){db.members.names=$all('#modalCard input').map(function(x){return x.value.trim()||'成员';});db.members.updated=Date.now();save();closeModal();render();toast('成员名单已保存');}
+    else if(k==='reset-blank')resetDb('blank');
+    else if(k==='reset-sample')resetDb('sample');
+    else if(k==='add-task-in'){taskModal('',mact.dataset.sid);}
+    else if(k==='bom-add'){
+      var tb=$('#bomtbl');
+      var tr=document.createElement('tbody');
+      tr.innerHTML=bomRowHtml({id:uid('p'),name:'',spec:'',qty:1,price:'',status:'待购',supplier:''});
+      tb.appendChild(tr.firstChild);
+      bomSumRefresh();
+    }
+    else if(k==='del-task'||k==='del-issue'||k==='del-ms'||k==='del-test'){
+      if(!mact.dataset.armed){mact.dataset.armed='1';mact.textContent='确认删除？';}
+      else delFrom({'del-task':'tasks','del-issue':'issues','del-ms':'milestones','del-test':'tests'}[k],mact.dataset.id);
+    }
+  }
+});
+$('#view').addEventListener('keydown',function(e){
+  if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.zone')){
+    e.preventDefault();sysModal(e.target.closest('.zone').dataset.sid);
+  }
+});
+$('#view').addEventListener('input',function(e){
+  if(e.target.closest&&e.target.closest('#bomtbl'))bomSumRefresh();
+});
+$('#impfile').addEventListener('change',function(e){
+  var f=e.target.files&&e.target.files[0];if(!f)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var inc=JSON.parse(reader.result);
+      if(!inc||!inc.subsystems||!inc.subsystems.length)throw new Error('shape');
+      mergeDb(inc);
+    }catch(err){
+      toast('导入失败：这个文件不是本工作台导出的数据包（缺少子系统记录）。请让对方从侧栏"导出数据包"重新生成。');
+    }
+  };
+  reader.onerror=function(){toast('导入失败：文件读取出错。请重新选择文件。');};
+  reader.readAsText(f,'utf-8');
+});
+
+/* ============ 启动 ============ */
+load();
+save(true);
+render();
+</script>
+</body>
+</html>
