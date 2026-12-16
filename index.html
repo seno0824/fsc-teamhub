@@ -403,7 +403,8 @@ var FSC_SIM=(function(){
 var CAR3D=(function(){
   var FACES=[]; // {p:[pt...], sid, dir, a(alpha)}
   var SIDS=[];
-  function push(sid,pts,dir,a){FACES.push({p:pts,sid:sid,dir:dir||null,a:(a==null?1:a)});if(SIDS.indexOf(sid)<0)SIDS.push(sid);}
+  var LN=false; // 线束/管线标记：true 时 push 的面带 ln 标记，供"线束视图"聚焦
+  function push(sid,pts,dir,a){FACES.push({p:pts,sid:sid,dir:dir||null,a:(a==null?1:a),ln:LN});if(SIDS.indexOf(sid)<0)SIDS.push(sid);}
   function tri(sid,a,b,c,dir,al){push(sid,[a,b,c],dir,al);}
   function quad(sid,a,b,c,d,dir,al){push(sid,[a,b,c,d],dir,al);}
   function tube(sid,ax,ay,az,bx,by,bz,r,seg,dir,al){
@@ -537,8 +538,10 @@ var CAR3D=(function(){
     tube('fuel',0.10,0.51,-0.42,0.14,0.62,-0.44,0.018,6,D.fuel);
     /* -- 冷却 -- */
     box('cool',0,0.38,0.78,0.42,0.30,0.05,D.cool);
+    LN=true; // 冷却水管也是"线路"
     tube('cool',0.18,0.28,0.72,0.12,0.24,-0.60,0.016,6,D.cool);
     tube('cool',-0.18,0.28,0.72,-0.12,0.24,-0.60,0.016,6,D.cool);
+    LN=false;
     /* -- 电气与数据 -- */
     box('elec',0.24,0.52,-0.28,0.10,0.05,0.13,D.elec);
     box('elec',-0.24,0.24,-0.60,0.13,0.09,0.17,D.elec);
@@ -549,6 +552,37 @@ var CAR3D=(function(){
     sph('cockpit',0,0.74,-0.08,0.13,7,9,D.cockpit);
     box('cockpit',0,0.36,0.10,0.32,0.28,0.26,D.cockpit);
     box('cockpit',0,0.20,0.55,0.22,0.10,0.06,D.cockpit);
+    /* -- 线束与管线（走线为示意级：V3 将从 KiCad 连接表自动布线，见 ROADMAP） -- */
+    LN=true;
+    // 电气 · 主电源：电瓶(右舷) → 右纵梁 → 前隔板 PDU
+    tube('elec',0.29,0.50,-0.26,0.29,0.17,-0.15,0.013,6,D.elec);
+    tube('elec',0.29,0.17,-0.15,0.29,0.17,0.55,0.013,6,D.elec);
+    tube('elec',0.29,0.17,0.55,0.25,0.30,0.82,0.013,6,D.elec);
+    // 电气 · 发动机线束：ECU(左后) → 发动机
+    tube('elec',-0.20,0.28,-0.53,-0.16,0.40,-0.62,0.010,6,D.elec);
+    tube('elec',-0.16,0.40,-0.62,-0.05,0.45,-0.70,0.010,6,D.elec);
+    // 电气 · 仪表/方向盘线束：ECU → 座舱底板 → 转向管柱
+    tube('elec',-0.24,0.22,-0.50,-0.27,0.155,0.05,0.008,5,D.elec);
+    tube('elec',-0.27,0.155,0.05,-0.05,0.155,0.42,0.008,5,D.elec);
+    tube('elec',-0.05,0.155,0.42,0,0.42,0.27,0.008,5,D.elec);
+    // 电气 · 轮速传感器：纵梁 → 四轮
+    tube('elec',-0.27,0.155,0.50,-0.50,0.22,0.76,0.006,5,D.elec);
+    tube('elec',0.29,0.17,0.60,0.50,0.22,0.76,0.006,5,D.elec);
+    tube('elec',-0.27,0.155,-0.55,-0.50,0.22,-0.76,0.006,5,D.elec);
+    tube('elec',0.29,0.17,-0.35,0.50,0.22,-0.76,0.006,5,D.elec);
+    // 制动 · 踏板分泵 → 前后四轮卡钳
+    tube('brake',0,0.26,0.50,-0.28,0.15,0.55,0.008,5,null);
+    tube('brake',-0.28,0.15,0.55,-0.50,0.235,0.75,0.008,5,null);
+    tube('brake',0,0.26,0.50,0.28,0.15,0.55,0.008,5,null);
+    tube('brake',0.28,0.15,0.55,0.50,0.235,0.75,0.008,5,null);
+    tube('brake',0,0.26,0.45,-0.28,0.15,-0.60,0.008,5,null);
+    tube('brake',-0.28,0.15,-0.60,-0.50,0.235,-0.75,0.008,5,null);
+    tube('brake',0,0.26,0.45,0.28,0.15,-0.60,0.008,5,null);
+    tube('brake',0.28,0.15,-0.60,0.50,0.235,-0.75,0.008,5,null);
+    // 燃油 · 油箱 → 发动机
+    tube('fuel',0.10,0.40,-0.46,0.05,0.34,-0.56,0.010,5,D.fuel);
+    tube('fuel',0.05,0.34,-0.56,0,0.38,-0.64,0.010,5,D.fuel);
+    LN=false;
     /* -- 车身覆盖件（半透明） -- */
     quad('body',[-0.26,0.14,0.92],[-0.06,0.22,1.26],[-0.06,0.30,1.26],[-0.26,0.46,0.92],D.body,0.32);
     quad('body',[0.26,0.14,0.92],[0.26,0.46,0.92],[0.06,0.30,1.26],[0.06,0.22,1.26],D.body,0.32);
@@ -891,7 +925,7 @@ function renderMilestones(){
 /* ==================================================================
  * 3D 车模
  * ================================================================== */
-var V3D={built:false,yaw:0.9,pitch:0.28,dist:6.6,explode:0,mode:'stage',wire:false,auto:true,
+var V3D={built:false,yaw:0.9,pitch:0.28,dist:6.6,explode:0,mode:'stage',wire:false,auto:true,lines:false,dims:false,
          hidden:{},hover:null,faces:[],screen:[],raf:0,drag:false,lx:0,ly:0,animT:-1};
 var V3=CAR3D.build();
 V3D.faces=V3.faces;
@@ -959,6 +993,7 @@ function v3Draw(){
     var d1=Math.abs(n[0]*L1[0]+n[1]*L1[1]+n[2]*L1[2]);
     var d2=Math.abs(n[0]*L2[0]+n[1]*L2[1]+n[2]*L2[2]);
     var shade=0.40+0.46*d1+0.14*d2;
+    if(f.ln)shade=Math.max(shade,0.92); // 线束提亮，保证细管可辨
     var rgb=hex2rgb(v3Color(f.sid));
     var hv=(V3D.hover===f.sid);
     var r=Math.min(255,rgb[0]*shade+(hv?60:0)),g=Math.min(255,rgb[1]*shade+(hv?60:0)),b2=Math.min(255,rgb[2]*shade+(hv?60:0));
@@ -966,19 +1001,62 @@ function v3Draw(){
     ctx.moveTo(it.pts[0][0],it.pts[0][1]);
     for(var k=1;k<it.pts.length;k++)ctx.lineTo(it.pts[k][0],it.pts[k][1]);
     ctx.closePath();
-    if(f.a!=null&&f.a<1)ctx.globalAlpha=f.a;
+    var al=(f.a==null||f.a>=1)?1:f.a;
+    if(V3D.lines&&!f.ln)al=Math.min(al,0.06); // 线束视图：非线束变幽灵底图
+    if(al<1)ctx.globalAlpha=al;
     if(V3D.wire){ctx.strokeStyle=hv?'#7170ff':'rgba('+Math.round(r)+','+Math.round(g)+','+Math.round(b2)+',.9)';ctx.lineWidth=0.8;ctx.stroke();}
     else{
       ctx.fillStyle='rgb('+Math.round(r)+','+Math.round(g)+','+Math.round(b2)+')';
       ctx.fill();
-      ctx.strokeStyle=hv?'#7170ff':'rgba(0,0,0,.30)';
+      ctx.strokeStyle=hv?'#7170ff':(f.ln?'rgba(255,255,255,.30)':'rgba(0,0,0,.30)');
       ctx.lineWidth=0.6;ctx.stroke();
     }
-    if(f.a!=null&&f.a<1)ctx.globalAlpha=1;
-    var poly={x:[],y:[],sid:f.sid};
+    if(al<1)ctx.globalAlpha=1;
+    var poly={x:[],y:[],sid:f.sid,ln:f.ln};
     for(k=0;k<it.pts.length;k++){poly.x.push(it.pts[k][0]);poly.y.push(it.pts[k][1]);}
     V3D.screen.push(poly);
   }
+  if(V3D.dims)drawDims(ctx,W,H);
+}
+function drawDims(ctx,W,H){
+  var dims=[
+    {a:[0.86,0.235,0.78],b:[0.86,0.235,-0.78],t:'轴距 1560 mm'},
+    {a:[0.69,0.10,1.02],b:[-0.69,0.10,1.02],t:'轮距 1230 mm'},
+    {a:[-0.82,0.235,1.26],b:[-0.82,0.235,-1.05],t:'总长 2310 mm'},
+    {a:[-0.74,0.02,-0.18],b:[-0.74,0.94,-0.18],t:'总高 920 mm'}
+  ];
+  ctx.font='11px Inter,sans-serif';
+  ctx.setLineDash([]);
+  dims.forEach(function(d){
+    var p1=v3Project(d.a,[0,0,0],W,H),p2=v3Project(d.b,[0,0,0],W,H);
+    if(!p1||!p2)return;
+    ctx.strokeStyle='#7170ff';ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();
+    ctx.fillStyle='#7170ff';
+    [p1,p2].forEach(function(q){ctx.beginPath();ctx.arc(q[0],q[1],2.2,0,7);ctx.fill();});
+    var mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2;
+    var tw=ctx.measureText(d.t).width;
+    ctx.fillStyle='rgba(8,9,10,.85)';ctx.fillRect(mx-tw/2-5,my-9,tw+10,15);
+    ctx.fillStyle='#d0d6e0';ctx.fillText(d.t,mx-tw/2,my+2);
+  });
+}
+function exportObj(){
+  var v=0,out=['# 跃迁车队工作台 · 一号车程序化模型（单位：米，y 向上，z 向前）','# 由 CAR3D 生成，按子系统分组（o <sid>），可直接导入 Blender/FreeCAD 深化。'];
+  var groups={};
+  V3D.faces.forEach(function(f){(groups[f.sid]=groups[f.sid]||[]).push(f);});
+  Object.keys(groups).forEach(function(sid){
+    out.push('o '+sid);
+    groups[sid].forEach(function(f){
+      f.p.forEach(function(p){out.push('v '+p[0].toFixed(4)+' '+p[1].toFixed(4)+' '+p[2].toFixed(4));});
+      var idx=[];for(var i=0;i<f.p.length;i++)idx.push(v+i+1);
+      v+=f.p.length;
+      out.push('f '+idx.join(' '));
+    });
+  });
+  var blob=new Blob([out.join('\n')],{type:'text/plain'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fsc-car-v2.obj';a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  toast('已导出 OBJ：'+Object.keys(groups).length+' 个子系统分组，'+v+' 顶点——可导入 Blender/FreeCAD');
 }
 function v3Loop(){
   if(cur!=='three'){V3D.raf=0;return;}
@@ -1008,6 +1086,9 @@ function renderThree(){
    +'<button class="btn'+(V3D.wire?' on':'')+'" id="v3wire">'+(V3D.wire?'实体':'线框')+'</button>'
    +'<button class="btn'+(V3D.auto?' on':'')+'" id="v3auto">自动旋转</button>'
    +'<button class="btn" id="v3reset">重置视角</button>'
+   +'<button class="btn'+(V3D.lines?' on':'')+'" id="v3lines">线束视图</button>'
+   +'<button class="btn'+(V3D.dims?' on':'')+'" id="v3dims">尺寸标注</button>'
+   +'<button class="btn" id="v3obj">导出OBJ</button>'
    +'<span class="v3hint">拖动旋转 · 滚轮缩放 · 点击部件看台账</span>'
    +'</div></div>'
    +'<div class="visgrid" data-od-id="vis-grid">'+chips+'</div>';
@@ -1027,6 +1108,9 @@ function renderThree(){
   $('#v3wire').addEventListener('click',function(){V3D.wire=!V3D.wire;renderThree();});
   $('#v3auto').addEventListener('click',function(){V3D.auto=!V3D.auto;renderThree();});
   $('#v3reset').addEventListener('click',function(){V3D.yaw=0.9;V3D.pitch=0.28;V3D.dist=6.6;V3D.explode=0;V3D.hidden={};V3D.hover=null;renderThree();});
+  $('#v3lines').addEventListener('click',function(){V3D.lines=!V3D.lines;renderThree();});
+  $('#v3dims').addEventListener('click',function(){V3D.dims=!V3D.dims;renderThree();});
+  $('#v3obj').addEventListener('click',exportObj);
   if(!V3D.raf)V3D.raf=requestAnimationFrame(v3Loop);
   else v3Draw();
 }
@@ -1035,6 +1119,7 @@ function v3Pick(mx,my){
   var scr=V3D.screen;
   for(var i=scr.length-1;i>=0;i--){
     var p=scr[i],inside=false,x=mx,y=my;
+    if(V3D.lines&&!p.ln)continue; // 线束视图下只允许点中线路
     for(var j=0,k=p.x.length-1;j<p.x.length;k=j++){
       if(((p.y[j]>y)!==(p.y[k]>y))&&(x<(p.x[k]-p.x[j])*(y-p.y[j])/(p.y[k]-p.y[j])+p.x[j]))inside=!inside;
     }
@@ -1088,6 +1173,7 @@ function renderSim(){
    +'<button class="btn'+(SIM.ev==='skid'?' on':'')+'" data-ev="skid">8字绕环</button>'
    +'<button class="btn'+(SIM.ev==='auto'?' on':'')+'" data-ev="auto">高速避障</button>'
    +'<button class="btn'+(SIM.ev==='endur'?' on':'')+'" data-ev="endur">耐久与效率</button>'
+   +'<button class="btn'+(SIM.ev==='drive'?' on':'')+'" data-ev="drive">试驾</button>'
    +'</div>'
    +'<div class="simlayout">'
    +'<div class="simpanel" data-od-id="sim-params"><h3>整车参数（改动即时重算）</h3>'+sliders
@@ -1097,12 +1183,25 @@ function renderSim(){
    +'</div>'
    +'<div data-od-id="sim-stage"><div class="simpanel" style="padding:0;overflow:hidden">'
    +'<canvas id="simCanvas" aria-label="赛道动画：车辆按仿真结果行驶"></canvas>'
-   +'<div class="simread">'
-   +'<span>用时 <b id="simT">—</b></span><span>车速 <b id="simV">—</b></span>'
-   +'<span style="flex:1"></span>'
-   +'<button class="btn" id="simPlay">播放动画</button>'
-   +'<select id="simSpeed" aria-label="播放速度"><option value="1">×1</option><option value="2" selected>×2</option><option value="4">×4</option><option value="8">×8</option></select>'
-   +'</div></div>'
+   +(SIM.ev==='drive'
+     ?'<div class="simread">'
+     +'<span>车速 <b id="simV">0</b> km/h</span><span>侧向 <b id="simG">0.00</b> g</span><span>用时 <b id="simT">—</b></span>'
+     +'<span style="flex:1"></span>'
+     +'<select id="driveCourse" aria-label="试驾赛道"><option value="a75"'+(DRIVE.course==='a75'?' selected':'')+'>直线 75 m</option><option value="skid"'+(DRIVE.course==='skid'?' selected':'')+'>8字绕环</option></select>'
+     +'<button class="btn btn-primary" id="driveGo">'+(DRIVE.on?'停止':'开始试驾')+'</button><button class="btn" id="driveReset">复位</button>'
+     +'</div><div class="simread" style="border-top:0;padding-top:0">'
+     +'<span class="v3hint">键盘 ↑油门 · ↓刹车 · ←→转向 · R 复位</span><span style="flex:1"></span>'
+     +'<button class="btn" data-dpad="up" style="min-width:34px" aria-label="油门">↑</button>'
+     +'<button class="btn" data-dpad="down" style="min-width:34px" aria-label="刹车">↓</button>'
+     +'<button class="btn" data-dpad="left" style="min-width:34px" aria-label="左转">←</button>'
+     +'<button class="btn" data-dpad="right" style="min-width:34px" aria-label="右转">→</button>'
+     +'</div></div>'
+     :'<div class="simread">'
+     +'<span>用时 <b id="simT">—</b></span><span>车速 <b id="simV">—</b></span>'
+     +'<span style="flex:1"></span>'
+     +'<button class="btn" id="simPlay">播放动画</button>'
+     +'<select id="simSpeed" aria-label="播放速度"><option value="1">×1</option><option value="2" selected>×2</option><option value="4">×4</option><option value="8">×8</option></select>'
+     +'</div></div>')
    +'<div class="simpanel" style="margin-top:16px" data-od-id="sim-results"><h3>结果（官方公式计分）</h3><div id="simResults"></div></div>'
    +'<div class="simpanel" style="margin-top:16px" data-od-id="sim-sens"><h3>敏感性：每项投入值多少分（对当前参数）</h3><div id="simSens"></div></div>'
    +'</div></div>';
@@ -1120,8 +1219,22 @@ function renderSim(){
   $all('[data-ev]').forEach(function(b){
     b.addEventListener('click',function(){SIM.ev=b.dataset.ev;SIM.t=0;SIM.playing=false;renderSim();});
   });
-  $('#simPlay').addEventListener('click',function(){SIM.t=0;SIM.playing=true;simAnim();});
-  $('#simSpeed').addEventListener('change',function(e){SIM.speed=parseFloat(e.target.value);});
+  var pb=$('#simPlay');if(pb)pb.addEventListener('click',function(){SIM.t=0;SIM.playing=true;simAnim();});
+  var ps=$('#simSpeed');if(ps)ps.addEventListener('change',function(e){SIM.speed=parseFloat(e.target.value);});
+  if(SIM.ev==='drive'){
+    var gc=$('#driveCourse');if(gc)gc.addEventListener('change',function(e){DRIVE.course=e.target.value;driveReset();renderSimResults();});
+    var gg=$('#driveGo');if(gg)gg.addEventListener('click',driveToggle);
+    var gr=$('#driveReset');if(gr)gr.addEventListener('click',function(){driveReset();});
+    $all('[data-dpad]').forEach(function(b){
+      var k=b.dataset.dpad;
+      function on(e){e.preventDefault();DRIVE.keys[k]=1;}
+      function off(){DRIVE.keys[k]=0;}
+      b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);
+      b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);
+    });
+    driveAttachKeys();
+    if(DRIVE.on&&!DRIVE.raf)driveLoop(); // 从别的视图回来时续跑
+  } else driveDetachKeys();
   var rb=$('[data-act=sim-reset]');
   if(rb)rb.addEventListener('click',function(){db.sim.params=Object.assign({},FSC_SIM.DEFAULTS);db.sim.updated=Date.now();save();renderSim();});
   simRun(); // 确保已有结果
@@ -1130,6 +1243,18 @@ function renderSim(){
 }
 function renderSimResults(){
   var el=$('#simResults');if(!el)return;
+  if(SIM.ev==='drive'){
+    var best=db.drive&&db.drive.a75;
+    el.innerHTML='<table class="restbl">'
+    +'<tr class="head"><td>试驾说明</td><td></td></tr>'
+    +'<tr><td colspan="2">与左侧同一套整车参数实时联动——改附着、功率、质量，手感立刻不同。直线 75 m 冲线计时；8 字绕环看侧向 g 与推头表现。</td></tr>'
+    +'<tr class="head"><td>我的最佳（存档）</td><td></td></tr>'
+    +'<tr><td>直线 75 m</td><td class="num">'+(best?best.toFixed(2)+' s':'—')+'</td></tr>'
+    +'<tr><td colspan="2" class="faint" style="font-size:12px">运动学自行车模型 + 附着极限约束：这是"物理试跑"的雏形，练的是手感与极限感知，不是圈速预测器（圈速预测看左边四个项目页签）。</td></tr>'
+    +'</table>';
+    var se0=$('#simSens');if(se0)se0.innerHTML='<p class="v3hint">试驾模式不显示敏感性排序——那是四个计分项目的分析工具。</p>';
+    return;
+  }
   var r=simRun(),s=r.scores,t=r.times;
   var base=FSC_SIM.evaluate(Object.assign({},FSC_SIM.DEFAULTS));
   function dHtml(a,b){
@@ -1175,6 +1300,175 @@ function renderSimResults(){
     se.innerHTML=sh;
   }
 }
+/* ==================================================================
+ * 试驾模式：同一套参数的实时物理试跑（运动学自行车 + 附着极限）
+ * V3.5 将升级为 Rapier 3D 试跑场，见 ROADMAP
+ * ================================================================== */
+var DRIVE={on:false,course:'a75',x:0,z:-6,th:0,v:0,steer:0,g:0,limit:false,t:-1,t0:0,done:false,trail:[],raf:0,last:0,keys:{},kh:null};
+function driveReset(){
+  DRIVE.v=0;DRIVE.steer=0;DRIVE.g=0;DRIVE.limit=false;DRIVE.t=-1;DRIVE.done=false;DRIVE.trail=[];DRIVE.keys={};
+  if(DRIVE.course==='a75'){DRIVE.x=0;DRIVE.z=-6;DRIVE.th=0;}
+  else{DRIVE.x=0;DRIVE.z=-13;DRIVE.th=0;}
+  if(cur==='sim'&&SIM.ev==='drive')simDraw();
+}
+function driveStop(){
+  DRIVE.on=false;
+  if(DRIVE.raf)cancelAnimationFrame(DRIVE.raf);
+  DRIVE.raf=0;DRIVE.keys={};
+}
+function driveToggle(){
+  if(DRIVE.on)driveStop();
+  else{driveReset();DRIVE.on=true;DRIVE.last=performance.now();DRIVE.raf=0;driveLoop();}
+  var g2=$('#driveGo');if(g2)g2.textContent=DRIVE.on?'停止':'开始试驾';
+}
+function driveLoop(){
+  if(!DRIVE.on||cur!=='sim'||SIM.ev!=='drive'){DRIVE.raf=0;return;}
+  var cv=$('#simCanvas');
+  if(!cv){DRIVE.raf=0;return;}
+  driveStep();
+  if(!DRIVE.on){DRIVE.raf=0;return;} // 冲线后 driveFinish 已停
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  var ctx=cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  driveDraw(ctx,cv.clientWidth,380);
+  DRIVE.raf=requestAnimationFrame(driveLoop);
+}
+function driveStep(){
+  var p=simP(),m=FSC_SIM.mass(p),mu=p.mu_eff,L=1.56;
+  var now=performance.now(),dt=Math.min(0.05,(now-DRIVE.last)/1000);DRIVE.last=now;
+  var sub=2,h=dt/sub;
+  for(var i=0;i<sub;i++){
+    var thr=DRIVE.keys.up?1:0,brk=DRIVE.keys.down?1:0;
+    var st=(DRIVE.keys.left?-1:0)+(DRIVE.keys.right?1:0);
+    var target=st*0.34;
+    var rate=((Math.abs(target)>0.01)?2.0:3.5)*h;
+    if(DRIVE.steer<target)DRIVE.steer=Math.min(target,DRIVE.steer+rate);
+    else DRIVE.steer=Math.max(target,DRIVE.steer-rate);
+    var dmax=(DRIVE.v>1.5)?Math.atan(mu*9.81*L/(DRIVE.v*DRIVE.v)):0.34; // 超过就推头
+    var deff=Math.max(-dmax,Math.min(dmax,DRIVE.steer));
+    var Fd=thr*FSC_SIM.traction(p,Math.max(DRIVE.v,0.5))*FSC_SIM.gearFac(p,Math.max(DRIVE.v,0.5));
+    var Fb=brk*p.kappa_brake*mu*m*9.81;
+    var Fr=FSC_SIM.resist(p,Math.max(DRIVE.v,0));
+    DRIVE.v=Math.max(0,DRIVE.v+(Fd-Fb-Fr)/m*h);
+    if(DRIVE.v>0.05){
+      var om=DRIVE.v*Math.tan(deff)/L;
+      DRIVE.th+=om*h;
+      DRIVE.x+=DRIVE.v*Math.sin(DRIVE.th)*h;
+      DRIVE.z+=DRIVE.v*Math.cos(DRIVE.th)*h;
+      var alat=Math.abs(DRIVE.v*om)/9.81;
+      DRIVE.g=alat;
+      DRIVE.limit=alat>mu*0.96;
+      if(DRIVE.limit)DRIVE.v=Math.max(0,DRIVE.v-2.5*h); // 轮胎滑移损耗
+    }else DRIVE.g=0;
+  }
+  if(DRIVE.course==='a75'){
+    if(DRIVE.t<0&&DRIVE.v>0.2){DRIVE.t=0;DRIVE.t0=now;}
+    if(DRIVE.t>=0&&!DRIVE.done){
+      DRIVE.t=(now-DRIVE.t0)/1000;
+      if(DRIVE.z>=75){DRIVE.done=true;driveFinish();return;}
+    }
+  }
+  if(DRIVE.trail.length<4000)DRIVE.trail.push([DRIVE.x,DRIVE.z]);
+}
+function driveFinish(){
+  driveStop();
+  var t=DRIVE.t;
+  db.drive=db.drive||{};
+  var old=db.drive.a75;
+  var msg='75 m 试驾 '+t.toFixed(2)+' s';
+  if(old==null||t<old){db.drive.a75=t;db.drive.updated=Date.now();save();msg+=' —— 新最佳，已存档';}
+  else msg+='（最佳 '+old.toFixed(2)+' s）';
+  toast(msg);
+  var g2=$('#driveGo');if(g2)g2.textContent='开始试驾';
+  renderSimResults();
+}
+function driveAttachKeys(){
+  if(DRIVE.kh)return;
+  var d=function(e){
+    if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA'))return;
+    var k=e.key.toLowerCase();
+    if(k==='arrowup'||k==='w'){DRIVE.keys.up=1;e.preventDefault();}
+    else if(k==='arrowdown'||k==='s'){DRIVE.keys.down=1;e.preventDefault();}
+    else if(k==='arrowleft'||k==='a'){DRIVE.keys.left=1;e.preventDefault();}
+    else if(k==='arrowright'||k==='d'){DRIVE.keys.right=1;e.preventDefault();}
+    else if(k==='r')driveReset();
+  };
+  var u=function(e){
+    var k=e.key.toLowerCase();
+    if(k==='arrowup'||k==='w')DRIVE.keys.up=0;
+    else if(k==='arrowdown'||k==='s')DRIVE.keys.down=0;
+    else if(k==='arrowleft'||k==='a')DRIVE.keys.left=0;
+    else if(k==='arrowright'||k==='d')DRIVE.keys.right=0;
+  };
+  document.addEventListener('keydown',d);document.addEventListener('keyup',u);
+  DRIVE.kh={d:d,u:u};
+}
+function driveDetachKeys(){
+  if(!DRIVE.kh)return;
+  document.removeEventListener('keydown',DRIVE.kh.d);
+  document.removeEventListener('keyup',DRIVE.kh.u);
+  DRIVE.kh=null;DRIVE.keys={};
+}
+function driveDraw(ctx,W,H){
+  var sv=$('#simV'),sg=$('#simG'),stT=$('#simT');
+  if(sv)sv.textContent=Math.round(DRIVE.v*3.6);
+  if(sg)sg.textContent=DRIVE.g.toFixed(2);
+  if(stT)stT.textContent=DRIVE.t>=0?DRIVE.t.toFixed(2)+' s':'—';
+  var mu=simP().mu_eff;
+  if(DRIVE.course==='a75'){
+    var sc=6,cx=W/2,cy=H*0.70;
+    var camZ=Math.max(4,Math.min(71,DRIVE.z+4));
+    var sx=function(x){return cx+x*sc;},sy=function(z){return cy-(z-camZ)*sc;};
+    ctx.strokeStyle='rgba(255,255,255,.30)';ctx.lineWidth=1;
+    [-1.5,1.5].forEach(function(x){ctx.beginPath();ctx.moveTo(sx(x),sy(camZ-44));ctx.lineTo(sx(x),sy(camZ+44));ctx.stroke();});
+    ctx.fillStyle='#767b85';ctx.font='10px Inter,sans-serif';
+    for(var mz=0;mz<=75;mz+=15){
+      ctx.strokeStyle='rgba(255,255,255,.18)';ctx.setLineDash([3,4]);
+      ctx.beginPath();ctx.moveTo(sx(-1.5),sy(mz));ctx.lineTo(sx(1.5),sy(mz));ctx.stroke();ctx.setLineDash([]);
+      ctx.fillText(mz+' m',sx(-1.5)-32,sy(mz)+3);
+    }
+    ctx.strokeStyle='#3fbf7f';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.moveTo(sx(-1.5),sy(0));ctx.lineTo(sx(1.5),sy(0));ctx.stroke();
+    ctx.strokeStyle='#f7f8f8';
+    ctx.beginPath();ctx.moveTo(sx(-1.5),sy(75));ctx.lineTo(sx(1.5),sy(75));ctx.stroke();
+    ctx.lineWidth=1;ctx.fillStyle='#767b85';ctx.fillText('75 m 终点',sx(1.5)-56,sy(75)-6);
+    if(DRIVE.trail.length>1){
+      ctx.strokeStyle='rgba(113,112,255,.45)';ctx.beginPath();
+      DRIVE.trail.forEach(function(q,i){var px=sx(q[0]),py=sy(q[1]);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});
+      ctx.stroke();
+    }
+    ctx.save();ctx.translate(sx(DRIVE.x),sy(DRIVE.z));ctx.rotate(-Math.PI/2-DRIVE.th);
+    ctx.fillStyle=DRIVE.limit?'#f0565b':'#7170ff';
+    ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-6,5);ctx.lineTo(-6,-5);ctx.closePath();ctx.fill();
+    ctx.restore();
+    if(DRIVE.limit){ctx.fillStyle='#f0565b';ctx.font='11px Inter,sans-serif';ctx.fillText('附着极限',12,16);}
+  }else{
+    var sc2=Math.min((W-40)/23,(H-30)/20),cx2=W/2,cy2=H*0.55;
+    var sx2=function(x){return cx2+x*sc2;},sy2=function(z){return cy2-z*sc2;};
+    ctx.setLineDash([5,5]);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.2;
+    [[9.125,0],[-9.125,0]].forEach(function(c){ctx.beginPath();ctx.arc(sx2(c[0]),sy2(c[1]),9.075*sc2,0,7);ctx.stroke();});
+    ctx.setLineDash([]);
+    ctx.fillStyle='#767b85';ctx.font='10px Inter,sans-serif';
+    ctx.fillText('右环 2 圈',sx2(9.125)-26,sy2(0)-9.075*sc2-6);
+    ctx.fillText('左环 2 圈',sx2(-9.125)-26,sy2(0)-9.075*sc2-6);
+    var bw=130,bx=W-bw-14,by=14;
+    ctx.strokeStyle='rgba(255,255,255,.25)';ctx.strokeRect(bx,by,bw,10);
+    var gr=Math.min(1,DRIVE.g/1.8);
+    ctx.fillStyle=DRIVE.limit?'#f0565b':(DRIVE.g>mu*0.7?'#e8b93e':'#5ac8b0');
+    ctx.fillRect(bx+1,by+1,(bw-2)*gr,8);
+    ctx.fillStyle='#767b85';ctx.fillText('侧向 g（上限 '+mu.toFixed(2)+'）',bx,by+26);
+    if(DRIVE.trail.length>1){
+      ctx.strokeStyle='rgba(113,112,255,.45)';ctx.beginPath();
+      DRIVE.trail.forEach(function(q,i){var px=sx2(q[0]),py=sy2(q[1]);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});
+      ctx.stroke();
+    }
+    ctx.save();ctx.translate(sx2(DRIVE.x),sy2(DRIVE.z));ctx.rotate(-Math.PI/2-DRIVE.th);
+    ctx.fillStyle=DRIVE.limit?'#f0565b':'#7170ff';
+    ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-6,5);ctx.lineTo(-6,-5);ctx.closePath();ctx.fill();
+    ctx.restore();
+    if(DRIVE.limit){ctx.fillStyle='#f0565b';ctx.font='11px Inter,sans-serif';ctx.fillText('附着极限',12,16);}
+  }
+}
 function simDraw(){
   var cv=$('#simCanvas');if(!cv)return;
   var W=cv.clientWidth,H=380,dpr=Math.min(window.devicePixelRatio||1,2);
@@ -1182,6 +1476,7 @@ function simDraw(){
   var ctx=cv.getContext('2d');
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,W,H);
+  if(SIM.ev==='drive'){driveDraw(ctx,W,H);return;}
   var r=simRun(),t=r.times;
   var animT=SIM.playing?SIM.t:(SIM.ev==='accel'?t.accel:(SIM.ev==='skid'?t.skid.t:(SIM.ev==='auto'?t.autoT:t.endurT)));
   function car(x,y,ang,col){
