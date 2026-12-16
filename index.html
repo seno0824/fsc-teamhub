@@ -825,7 +825,7 @@ function paintZones(){
 var cur='car';
 var NAV_TITLES={car:'整车台账',three:'3D 车模',sim:'虚拟模拟',tasks:'任务看板',issues:'问题清单',decisions:'决策日志',milestones:'节点日历'};
 function setTitle(){document.title='跃迁车队工作台 · '+(NAV_TITLES[cur]||'一号车');}
-window.addEventListener('popstate',function(){var h=(location.hash||'').replace('#','');if(NAV_TITLES[h]&&h!==cur){cur=h;render();}});
+window.addEventListener('popstate',function(){var h=(location.hash||'').replace('#','');if(NAV_TITLES[h]&&h!==cur){cur=h;setTitle();render();}});
 var TITLES={
   car:['整车台账','十二个子系统，从构思到车检验证'],
   three:['3D 车模','拖动旋转 · 滚轮缩放 · 点击部件看台账'],
