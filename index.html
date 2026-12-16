@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08090a">
 <meta name="description" content="FSCC 甲醇组一号车六人协作工作台：整车台账、3D 车模、虚拟模拟、任务看板、问题与决策记录。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%235e6ad2'/%3E%3Cpath d='M4.5 14l1.4-3.6A1.6 1.6 0 0 1 7.4 9.5h8.4a1.6 1.6 0 0 1 1.5 1.1L19 14' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M4.5 14.6h14.2' stroke='%23fff' stroke-width='1.4'/%3E%3Ccircle cx='8' cy='16.5' r='1.5' fill='%23fff'/%3E%3Ccircle cx='15.5' cy='16.5' r='1.5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="车队工作台">
+<meta property="og:title" content="跃迁车队工作台 · 一号车">
+<meta property="og:description" content="甲醇组一号车协作工作台：12 子系统台账、3D 车模（线束/尺寸/OBJ）、规则公式虚拟模拟与试驾、任务与问题看板。">
+<meta property="og:image" content="https://seno0824.github.io/fsc-teamhub/og-image.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <title>跃迁车队工作台 · 一号车</title>
 <style>
 :root{
@@ -221,6 +231,16 @@ input[aria-invalid="true"]{border-color:var(--danger)}
   select,input[type=date],input[type=number],input[type=text],input:not([type]){min-height:38px} .navbtn{padding:10px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* 打印：评审用白纸稿（隐藏导航/按钮/画布，保留台账表格） */
+@media print{
+  .side,#toast,.v3bar,#v3canvas,#simCanvas,.btn,.btn-ghost,.btn-primary,.stagestrip,.issuecount,.overdue{display:none!important}
+  *{color:#111!important;background:transparent!important;box-shadow:none!important}
+  .app{grid-template-columns:1fr;height:auto}
+  main{overflow:visible;padding:0}
+  .syscard,.card,.stat,.kwrap,.lrow,table td,table th{border-color:#bbb!important}
+  .sysgrid,.kpis{grid-template-columns:repeat(2,1fr)}
+  .navbtn.active{display:none}
+}
 </style>
 </head>
 <body>
@@ -228,7 +248,7 @@ input[aria-invalid="true"]{border-color:var(--danger)}
   <aside class="side" data-od-id="sidebar">
     <div class="brand">
       <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 13l1.8-4.6A2 2 0 0 1 6.7 7h10.6a2 2 0 0 1 1.9 1.4L21 13"/><rect x="2.5" y="13" width="19" height="5.2" rx="1.5"/><circle cx="7" cy="19.5" r="1.8"/><circle cx="17" cy="19.5" r="1.8"/></svg></div>
-      <div><b>跃迁车队工作台</b><span>一号车 · 三年台账 v2</span></div>
+      <div><b>跃迁车队工作台</b><span>一号车 · 三年台账 v2.3</span></div>
     </div>
     <nav aria-label="工作台视图">
       <button class="navbtn" data-nav="car"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 13l1.8-4.6A2 2 0 0 1 6.7 7h10.6a2 2 0 0 1 1.9 1.4L21 13"/><rect x="2.5" y="13" width="19" height="5.2" rx="1.5"/><circle cx="7" cy="19.5" r="1.8"/><circle cx="17" cy="19.5" r="1.8"/></svg><span class="txt">整车台账</span></button>
@@ -734,9 +754,16 @@ function ensure(){
     if(s.ifc==null)s.ifc='';
   });
 }
+var HKEY='fscc-teamhub-hist',lastSnap='',quotaWarned=false;
 function save(silent){
   db.meta.updated=Date.now();
-  try{localStorage.setItem(KEY,JSON.stringify(db));
+  var str=JSON.stringify(db);
+  try{localStorage.setItem(KEY,str);
+    if(lastSnap&&lastSnap!==str){ // 存档快照：保留最近 5 版，供"恢复上一版"撤销误改
+      try{var hist=JSON.parse(localStorage.getItem(HKEY)||'[]');hist.unshift(lastSnap);if(hist.length>5)hist.length=5;localStorage.setItem(HKEY,JSON.stringify(hist));}catch(e2){}
+    }
+    lastSnap=str;
+    if(str.length>4194304&&!quotaWarned){quotaWarned=true;toast('存档已接近浏览器容量上限（约 5MB）——建议导出数据包，并清理旧的测试记录');}
     var d=new Date();$('#saveState').textContent='已保存 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   }catch(e){$('#saveState').textContent='本浏览器不允许保存（隐私模式？）——请用导出数据包';if(!silent)toast('保存失败：浏览器禁止本机存储。数据还能用，但请随手导出数据包备份。');}
 }
@@ -796,6 +823,9 @@ function paintZones(){
 
 /* ============ 视图路由 ============ */
 var cur='car';
+var NAV_TITLES={car:'整车台账',three:'3D 车模',sim:'虚拟模拟',tasks:'任务看板',issues:'问题清单',decisions:'决策日志',milestones:'节点日历'};
+function setTitle(){document.title='跃迁车队工作台 · '+(NAV_TITLES[cur]||'一号车');}
+window.addEventListener('popstate',function(){var h=(location.hash||'').replace('#','');if(NAV_TITLES[h]&&h!==cur){cur=h;render();}});
 var TITLES={
   car:['整车台账','十二个子系统，从构思到车检验证'],
   three:['3D 车模','拖动旋转 · 滚轮缩放 · 点击部件看台账'],
@@ -847,7 +877,7 @@ function renderCar(){
    +'<div class="stat"><div class="lbl">整车完成度（加权）</div><div class="val">'+k.comp+'%</div><div class="ctx">12 个子系统按 构思→验证 六阶段折算</div></div>'
    +'<div class="stat"><div class="lbl">质量台账</div><div class="val">'+k.mA+' / '+k.mT+' kg</div><div class="ctx">实测 / 目标 · 整车目标 225 kg 含车手</div></div>'
    +'<div class="stat"><div class="lbl">累计测试里程</div><div class="val">'+k.km+' km</div><div class="ctx">'+db.tests.length+' 次记录 · 可靠性是测出来的</div></div>'
-   +'<div class="stat"><div class="lbl">最近节点</div><div class="val">'+(k.near?k.near.d+' 天':'—')+'</div><div class="ctx">'+(k.near?esc(k.near.m.title):'节点日历里还没有未来的节点')+'</div></div>'
+   +'<div class="stat" style="cursor:pointer" data-jump="milestones" title="打开节点日历"><div class="lbl">最近节点</div><div class="val">'+(k.near?k.near.d+' 天':'—')+'</div><div class="ctx">'+(k.near?esc(k.near.m.title):'节点日历里还没有未来的节点')+'</div></div>'
    +'</section>'
    +'<section class="card" data-od-id="car-map"><div class="map-head"><h2>整车视图</h2><span class="tip">颜色 = 所处阶段，点击部件看台账；3D 车模在左侧导航</span></div>'+CAR_SVG+'<div class="legend">'+legend+'</div></section>'
    +'<section data-od-id="pipeline">'+strip+'</section>'
@@ -1834,8 +1864,8 @@ function membersModal(){
 function dataMgmtModal(){
   openModal(mhead('数据管理')
   +'<p style="font-size:13px;color:var(--fg2);margin:6px 0 2px">当前台账：'+db.tasks.length+' 个任务 · '+db.issues.filter(function(i){return i.status==='open';}).length+' 个未解决问题 · '+db.decisions.length+' 条决策 · '+db.milestones.length+' 个节点 · '+db.tests.length+' 次测试。</p>'
-  +'<p class="faint" style="font-size:12px;margin-top:8px">重置会覆盖这台电脑上保存的全部记录，且无法撤销。先导出数据包再操作。</p>'
-  +'<div class="mfoot"><button class="btn btn-danger" data-act="reset-blank">清空为空白台账</button><button class="btn btn-danger" data-act="reset-sample">恢复示例数据</button><button class="btn" data-act="close">取消</button></div>');
+  +'<p class="faint" style="font-size:12px;margin-top:8px">重置会覆盖这台电脑上保存的全部记录。先导出数据包再操作。</p>'
+  +'<div class="mfoot"><button class="btn" data-act="undo-save">恢复上一版（撤销误改）</button><button class="btn btn-danger" data-act="reset-blank">清空为空白台账</button><button class="btn btn-danger" data-act="reset-sample">恢复示例数据</button><button class="btn" data-act="close">取消</button></div>');
 }
 function resetDb(kind){
   var members=db.members;
@@ -1874,7 +1904,7 @@ function mergeDb(inc){
 /* ============ 事件 ============ */
 document.addEventListener('click',function(e){
   var nb=e.target.closest('.navbtn');
-  if(nb){cur=nb.dataset.nav;render();return;}
+  if(nb){cur=nb.dataset.nav;try{history.pushState(null,'','#'+cur);}catch(e){}setTitle();render();return;}
   var act=e.target.closest('.side [data-act]');
   if(act){
     var a=act.dataset.act;
@@ -1892,6 +1922,7 @@ document.addEventListener('click',function(e){
     return;
   }
   var sb=e.target.closest('[data-open-sys]');if(sb){sysModal(sb.dataset.openSys);return;}
+  var jp=e.target.closest('[data-jump]');if(jp){cur=jp.dataset.jump;try{history.pushState(null,'','#'+cur);}catch(e2){}setTitle();render();return;}
   var z=e.target.closest('.zone');if(z){sysModal(z.dataset.sid);return;}
   var vis=e.target.closest('[data-vis]');
   if(vis){var vsid=vis.dataset.vis;if(V3D.hidden[vsid])delete V3D.hidden[vsid];else V3D.hidden[vsid]=true;renderThree();return;}
@@ -1922,6 +1953,12 @@ document.addEventListener('click',function(e){
     else if(k==='save-members'){db.members.names=$all('#modalCard input').map(function(x){return x.value.trim()||'成员';});db.members.updated=Date.now();save();closeModal();render();toast('成员名单已保存');}
     else if(k==='reset-blank')resetDb('blank');
     else if(k==='reset-sample')resetDb('sample');
+    else if(k==='undo-save'){
+      var hist=[];try{hist=JSON.parse(localStorage.getItem(HKEY)||'[]');}catch(e2){}
+      if(!hist.length){toast('没有更早的版本了——快照从本次改动起开始积累');closeModal();return;}
+      var prev=hist.shift();
+      try{db=JSON.parse(prev);localStorage.setItem(HKEY,JSON.stringify(hist));ensure();lastSnap=prev;save(true);closeModal();render();toast('已恢复上一版存档');}catch(e2){toast('恢复失败：快照数据损坏');}
+    }
     else if(k==='add-task-in'){taskModal('',mact.dataset.sid);}
     else if(k==='bom-add'){
       var tb=$('#bomtbl');
@@ -1962,8 +1999,14 @@ $('#impfile').addEventListener('change',function(e){
 
 /* ============ 启动 ============ */
 load();
+ensure();
+lastSnap=JSON.stringify(db);
+var h0=(location.hash||'').replace('#','');
+if(NAV_TITLES[h0])cur=h0;
+setTitle();
 save(true);
 render();
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){});}
 </script>
 </body>
 </html>
