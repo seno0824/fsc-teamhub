@@ -184,7 +184,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px;letter-s
 .delta-up{color:var(--ok)} .delta-dn{color:var(--danger)}
 
 /* 弹窗 */
-#modal{position:fixed;inset:0;background:rgba(0,0,0,.68);display:grid;place-items:center;z-index:50;padding:20px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
 #modal[hidden]{display:none}
 .modal-card{width:600px;min-width:0;max-width:100%;max-height:88vh;overflow:auto;overscroll-behavior:contain;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-l);padding:18px 20px}
 .modal-card .mhead{display:flex;align-items:center;gap:10px;margin-bottom:2px}
@@ -942,16 +942,13 @@ function v3Draw(){
     f=V3D.faces[i];
     if(V3D.hidden[f.sid])continue;
     var ex=f.dir?([f.dir[0]*V3D.explode,f.dir[1]*V3D.explode,f.dir[2]*V3D.explode]):[0,0,0];
-    var pts=[],ok=true,dsum=0,mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;
+    var pts=[],ok=true,dsum=0;
     for(var j=0;j<f.p.length;j++){
       var pr=v3Project(f.p[j],ex,W,H);
       if(!pr){ok=false;break;}
       pts.push(pr);dsum+=pr[2];
-      if(pr[0]<mnx)mnx=pr[0];if(pr[0]>mxx)mxx=pr[0];
-      if(pr[1]<mny)mny=pr[1];if(pr[1]>mxy)mxy=pr[1];
     }
     if(!ok)continue;
-    if(mxx<0||mnx>W||mxy<0||mny>H)continue; // 屏外剔除
     drawList.push({f:f,pts:pts,d:dsum/f.p.length});
   }
   drawList.sort(function(a,b){return b.d-a.d;});
