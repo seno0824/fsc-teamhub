@@ -592,6 +592,32 @@ var CAR3D=(function(){
     box('body',0.335,0.28,0.10,0.07,0.18,0.90,D.body,0.30);
     quad('body',[-0.20,0.66,-0.50],[0.20,0.66,-0.50],[0.16,0.30,-1.05],[-0.16,0.30,-1.05],D.body,0.30);
     quad('body',[-0.20,0.70,-0.50],[0.20,0.70,-0.50],[0.20,0.66,-0.50],[-0.20,0.66,-0.50],D.body,0.30);
+    /* -- 气动套件：前翼/后翼/扩散器（实车气动设计冻结后按 CAD 线型替换） -- */
+    // 前翼：主平面(上下双面) + 副翼斜面 + 端板×2 + 支柱×2
+    quad('body',[-0.55,0.085,1.32],[0.55,0.085,1.32],[0.55,0.085,1.10],[-0.55,0.085,1.10],D.body);
+    quad('body',[-0.55,0.070,1.10],[0.55,0.070,1.10],[0.55,0.070,1.32],[-0.55,0.070,1.32],D.body);
+    quad('body',[-0.55,0.11,1.33],[0.55,0.11,1.33],[0.55,0.215,1.15],[-0.55,0.215,1.15],D.body);
+    quad('body',[0.55,0.05,1.34],[0.55,0.05,1.06],[0.55,0.26,1.12],[0.55,0.22,1.34],D.body);
+    quad('body',[-0.55,0.05,1.06],[-0.55,0.05,1.34],[-0.55,0.22,1.34],[-0.55,0.26,1.12],D.body);
+    tube('frame',0.06,0.10,1.16,0.06,0.20,1.12,0.010,5);
+    tube('frame',-0.06,0.10,1.16,-0.06,0.20,1.12,0.010,5);
+    // 后翼：主平面 + 襟翼斜面 + 端板×2 + 支柱×2
+    quad('body',[-0.45,0.845,-0.96],[0.45,0.845,-0.96],[0.45,0.845,-1.16],[-0.45,0.845,-1.16],D.body);
+    quad('body',[-0.45,0.830,-1.16],[0.45,0.830,-1.16],[0.45,0.830,-0.96],[-0.45,0.830,-0.96],D.body);
+    quad('body',[-0.45,0.845,-0.94],[0.45,0.845,-0.94],[0.45,0.905,-1.08],[-0.45,0.905,-1.08],D.body);
+    quad('body',[0.45,0.58,-1.20],[0.45,0.92,-1.16],[0.45,0.92,-0.92],[0.45,0.58,-0.98],D.body);
+    quad('body',[-0.45,0.58,-0.98],[-0.45,0.92,-0.92],[-0.45,0.92,-1.16],[-0.45,0.58,-1.20],D.body);
+    tube('frame',0.15,0.30,-1.02,0.15,0.84,-1.06,0.012,6);
+    tube('frame',-0.15,0.30,-1.02,-0.15,0.84,-1.06,0.012,6);
+    // 扩散器（车尾上翘底板 + 两侧）
+    quad('body',[-0.24,0.10,-1.00],[0.24,0.10,-1.00],[0.24,0.27,-1.18],[-0.24,0.27,-1.18],D.body,0.5);
+    quad('body',[0.24,0.10,-1.00],[0.24,0.10,-0.95],[0.24,0.27,-1.13],[0.24,0.27,-1.18],D.body,0.5);
+    quad('body',[-0.24,0.10,-0.95],[-0.24,0.10,-1.00],[-0.24,0.27,-1.18],[-0.24,0.27,-1.13],D.body,0.5);
+    // 链条护罩（车检必备件）
+    box('power',0,0.30,-0.86,0.12,0.12,0.26,D.power);
+    // 踏板（油门/制动）
+    tube('cockpit',0.05,0.22,0.64,0.05,0.36,0.60,0.008,5,D.cockpit);
+    tube('cockpit',-0.05,0.22,0.64,-0.05,0.36,0.60,0.008,5,D.cockpit);
     return {faces:FACES,sids:SIDS};
   }
   return {build:build};
@@ -966,9 +992,26 @@ function v3Draw(){
   var ctx=cv.getContext('2d');
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,W,H);
-  // 地面阴影
+  // 暗角背景：聚焦车体
+  var vg=ctx.createRadialGradient(W/2,H*0.38,H*0.25,W/2,H*0.42,Math.max(W,H)*0.78);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.38)');
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  // 地面基准圆 + 工程网格（1 m 格）
   var sh=[];for(var i=0;i<16;i++){var th=i/16*2*Math.PI;var pr=v3Project([Math.cos(th)*1.15,0.005,Math.sin(th)*1.15],[0,0,0],W,H);if(pr)sh.push(pr);}
   if(sh.length>2){ctx.beginPath();ctx.moveTo(sh[0][0],sh[0][1]);for(i=1;i<sh.length;i++)ctx.lineTo(sh[i][0],sh[i][1]);ctx.closePath();ctx.fillStyle='rgba(0,0,0,.30)';ctx.fill();}
+  ctx.strokeStyle='rgba(255,255,255,.045)';ctx.lineWidth=1;
+  for(var g=-2;g<=2;g++){
+    var a1=v3Project([g,0.002,-2],[0,0,0],W,H),a2=v3Project([g,0.002,2],[0,0,0],W,H);
+    if(a1&&a2){ctx.beginPath();ctx.moveTo(a1[0],a1[1]);ctx.lineTo(a2[0],a2[1]);ctx.stroke();}
+    var b1=v3Project([-2,0.002,g],[0,0,0],W,H),b2=v3Project([2,0.002,g],[0,0,0],W,H);
+    if(b1&&b2){ctx.beginPath();ctx.moveTo(b1[0],b1[1]);ctx.lineTo(b2[0],b2[1]);ctx.stroke();}
+  }
+  // 四轮接地阴影
+  ctx.fillStyle='rgba(0,0,0,.28)';
+  [[0.615,0.78],[-0.615,0.78],[0.615,-0.78],[-0.615,-0.78]].forEach(function(w){
+    var poly=[];for(var k=0;k<10;k++){var tk=k/10*2*Math.PI;var p=v3Project([w[0]+0.20*Math.cos(tk),0.004,w[1]+0.30*Math.sin(tk)],[0,0,0],W,H);if(p)poly.push(p);}
+    if(poly.length>2){ctx.beginPath();ctx.moveTo(poly[0][0],poly[0][1]);for(var q=1;q<poly.length;q++)ctx.lineTo(poly[q][0],poly[q][1]);ctx.closePath();ctx.fill();}
+  });
   var L1=[0.48,0.8,0.36],L2=[-0.55,0.25,-0.75];
   var drawList=[];
   var i,f;
@@ -993,6 +1036,7 @@ function v3Draw(){
     var d1=Math.abs(n[0]*L1[0]+n[1]*L1[1]+n[2]*L1[2]);
     var d2=Math.abs(n[0]*L2[0]+n[1]*L2[1]+n[2]*L2[2]);
     var shade=0.40+0.46*d1+0.14*d2;
+    shade*=1-Math.max(0,Math.min(0.22,(it.d-4.2)*0.05)); // 深度雾：远的面渐暗，拉开层次
     if(f.ln)shade=Math.max(shade,0.92); // 线束提亮，保证细管可辨
     var rgb=hex2rgb(v3Color(f.sid));
     var hv=(V3D.hover===f.sid);
@@ -1089,6 +1133,7 @@ function renderThree(){
    +'<button class="btn'+(V3D.lines?' on':'')+'" id="v3lines">线束视图</button>'
    +'<button class="btn'+(V3D.dims?' on':'')+'" id="v3dims">尺寸标注</button>'
    +'<button class="btn" id="v3obj">导出OBJ</button>'
+   +'<button class="btn" id="v3png">导出PNG</button>'
    +'<span class="v3hint">'+(V3D.lines?'走线为示意级布局 · V3 将从 KiCad 连接表生成实际线束':'拖动旋转 · 滚轮缩放 · 点击部件看台账')+'</span>'
    +'</div></div>'
    +'<div class="visgrid" data-od-id="vis-grid">'+chips+'</div>';
@@ -1111,6 +1156,15 @@ function renderThree(){
   $('#v3lines').addEventListener('click',function(){V3D.lines=!V3D.lines;renderThree();});
   $('#v3dims').addEventListener('click',function(){V3D.dims=!V3D.dims;renderThree();});
   $('#v3obj').addEventListener('click',exportObj);
+  $('#v3png').addEventListener('click',function(){
+    var cv=v3Canvas();if(!cv)return;
+    cv.toBlob(function(b){
+      if(!b){toast('导出失败');return;}
+      var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='fsc-car-view.png';a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    });
+    toast('已导出当前视角 PNG');
+  });
   if(!V3D.raf)V3D.raf=requestAnimationFrame(v3Loop);
   else v3Draw();
 }
