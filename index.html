@@ -203,8 +203,8 @@ input[aria-invalid="true"]{border-color:var(--danger)}
 .empty{border:1px dashed rgba(255,255,255,.14);border-radius:var(--radius);padding:26px 18px;text-align:center}
 .empty b{display:block;color:var(--fg2);font-size:13.5px;font-weight:500;margin-bottom:5px}
 .empty span{font-size:12px;color:var(--faint)}
-#toast{position:fixed;right:20px;bottom:20px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:11px 16px;font-size:13px;color:var(--fg);opacity:0;transform:translateY(8px);transition:all .2s;pointer-events:none;z-index:60;max-width:360px}
-#toast.on{opacity:1;transform:none}
+#toast{position:fixed;right:20px;bottom:20px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:11px 16px;font-size:13px;color:var(--fg);opacity:0;visibility:hidden;transform:translateY(8px);transition:all .2s;pointer-events:none;z-index:60;max-width:360px}
+#toast.on{opacity:1;transform:none;visibility:visible}
 
 @media (max-width:1200px){ .sysgrid{grid-template-columns:repeat(3,1fr)} .visgrid{grid-template-columns:repeat(3,1fr)} }
 @media (max-width:1024px){ .kpis{grid-template-columns:repeat(2,1fr)} .simlayout{grid-template-columns:1fr} }
