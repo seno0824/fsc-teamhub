@@ -1089,7 +1089,7 @@ function renderThree(){
    +'<button class="btn'+(V3D.lines?' on':'')+'" id="v3lines">线束视图</button>'
    +'<button class="btn'+(V3D.dims?' on':'')+'" id="v3dims">尺寸标注</button>'
    +'<button class="btn" id="v3obj">导出OBJ</button>'
-   +'<span class="v3hint">拖动旋转 · 滚轮缩放 · 点击部件看台账</span>'
+   +'<span class="v3hint">'+(V3D.lines?'走线为示意级布局 · V3 将从 KiCad 连接表生成实际线束':'拖动旋转 · 滚轮缩放 · 点击部件看台账')+'</span>'
    +'</div></div>'
    +'<div class="visgrid" data-od-id="vis-grid">'+chips+'</div>';
   var cv=v3Canvas();
@@ -1245,11 +1245,13 @@ function renderSimResults(){
   var el=$('#simResults');if(!el)return;
   if(SIM.ev==='drive'){
     var best=db.drive&&db.drive.a75;
+    var pr=simRun().times.accel;
     el.innerHTML='<table class="restbl">'
     +'<tr class="head"><td>试驾说明</td><td></td></tr>'
     +'<tr><td colspan="2">与左侧同一套整车参数实时联动——改附着、功率、质量，手感立刻不同。直线 75 m 冲线计时；8 字绕环看侧向 g 与推头表现。</td></tr>'
-    +'<tr class="head"><td>我的最佳（存档）</td><td></td></tr>'
-    +'<tr><td>直线 75 m</td><td class="num">'+(best?best.toFixed(2)+' s':'—')+'</td></tr>'
+    +'<tr class="head"><td>成绩对照（当前参数）</td><td></td></tr>'
+    +'<tr><td>仿真预测 75 m（含换挡中断）</td><td class="num">'+pr.toFixed(2)+' s</td></tr>'
+    +'<tr><td>我的试驾最佳（持续油门，存档）</td><td class="num">'+(best?best.toFixed(2)+' s（差 '+(best-pr>=0?'+':'')+(best-pr).toFixed(2)+' s）':'—')+'</td></tr>'
     +'<tr><td colspan="2" class="faint" style="font-size:12px">运动学自行车模型 + 附着极限约束：这是"物理试跑"的雏形，练的是手感与极限感知，不是圈速预测器（圈速预测看左边四个项目页签）。</td></tr>'
     +'</table>';
     var se0=$('#simSens');if(se0)se0.innerHTML='<p class="v3hint">试驾模式不显示敏感性排序——那是四个计分项目的分析工具。</p>';
